@@ -1,4 +1,4 @@
-# Predračun v minuti (RAXDEV) 2.1.0
+# Predračun v minuti (RAXDEV) 2.2.0
 
 1. Vsebino te mape naloži v repozitorij, `raxdev-apps/predracun` (naslov bo raxdev-apps.github.io/predracun/).
 2. Settings > Pages > Deploy from a branch > main / root.
