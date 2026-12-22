@@ -34,8 +34,8 @@ function mirror(S) {
 }
 let saw = false;
 const cloudOpt = h => ({
-  app: 'predracun', keys: [CK], compact: true, size: 44, slot: '[data-rx-slot]', theme: 'bg', every: 8, lang: 'sl',
-  describe: s => { try { const n = JSON.parse(s[CK]).quotes.length; return 'Predračuni: ' + n; } catch { return ''; } },
+  app: 'predracun', keys: [CK], compact: true, size: 44, slot: '[data-rx-slot]', theme: 'bg', every: 8, lang: LANG,
+  describe: s => { try { const n = JSON.parse(s[CK]).quotes.length; return (EN ? 'Quotes: ' : 'Predračuni: ') + n; } catch { return ''; } },
   /* Knjižnica vpraša za stanje v oblaku in takoj zatem za lokalno. Takrat zahtevamo prenos, h.restore pa podatke združi. */
   isEmpty: s => { const v = s[CK]; if (!v) return true; if (v !== localStorage.getItem(CK)) { saw = true; queueMicrotask(() => { saw = false; }); return false; } return saw; },
   onRestore: f => { chain = chain.then(() => h.restore(f && f[CK])).catch(e => console.warn('sync', e)); }

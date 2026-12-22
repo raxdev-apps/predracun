@@ -9,8 +9,8 @@ let _m; const mdoc = () => { if (!_m) { _m = new window.jspdf.jsPDF({ unit: 'mm'
 function fonts(d) { d.addFileToVFS('r.ttf', PDF_FONT.r); d.addFont('r.ttf', 'S', 'normal'); d.addFileToVFS('b.ttf', PDF_FONT.b); d.addFont('b.ttf', 'S', 'bold'); }
 const tw = (s, z, b) => { const d = mdoc(); d.setFont('S', b ? 'bold' : 'normal'); d.setFontSize(z); return d.getTextWidth(s); };
 function wrap(s, z, b, w) {
-  const out = [];
-  for (const par of String(s || '').split('\n')) {
+  const out = []; s = tr(String(s || ''));
+  for (const par of s.split('\n')) {
     let l = '';
     for (let word of par.split(/\s+/)) {
       while (tw(word, z, b) > w) { let n = word.length - 1; while (n > 1 && tw(word.slice(0, n), z, b) > w) n--; if (l) { out.push(l); l = ''; } out.push(word.slice(0, n)); word = word.slice(n); }
@@ -29,7 +29,7 @@ function layout(S, q, photos, nalog) { const a = layoutAt(S, q, photos, nalog, 0
 function layoutAt(S, q, photos, nalog, tight) {
   const s = S.set, L = 16, R = 194, col = readable(/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#b93a14'), tpl = TPL[s.tpl] ? s.tpl : 'moderen', ink = '#1f1a16', mut = '#655a50', hair = '#e4ddd4', tint = mixc(col, '#ffffff', .92);
   const pages = [[]]; let pg = pages[0], y = 0;
-  const T = (v, x, yy, z = 9, o = {}) => { if (v) pg.push({ k: 't', v: String(v), x, y: yy, z, b: o.b, c: o.c || ink, a: o.a }); };
+  const T = (v, x, yy, z = 9, o = {}) => { if (v) pg.push({ k: 't', v: tr(String(v)), x, y: yy, z, b: o.b, c: o.c || ink, a: o.a }); };
   const Rr = (x, yy, w, h, c, r = 0) => pg.push({ k: 'r', x, y: yy, w, h, c, r }), Ln = (x1, y1, x2, y2, c = hair, w = .2) => pg.push({ k: 'l', x1, y1, x2, y2, c, w });
   const fit = (src, mw, mh) => { const d = src && imgDim(src); if (!d) return null; const k = Math.min(mw / d[0], mh / d[1]); return [d[0] * k, d[1] * k]; };
   const title = nalog ? 'Delovni nalog' : 'Predračun', t = totals(q), c = q.client, name = s.name || 'Naziv tvojega podjetja';
@@ -73,7 +73,7 @@ function layoutAt(S, q, photos, nalog, tight) {
       const ls = g.lines.filter(l => l.t === k); if (!ls.length) continue; need(12, 1);
       T(nm, L + 2, y, 8, { b: 1, c: mut }); if (!nalog) T(money(r2(ls.reduce((a, l) => a + lineNet(l), 0))), R - 2, y, 8, { c: mut, a: 'r' }); Ln(L, y + 1.7, R, y + 1.7); y += 6;
       for (const l of ls) {
-        const im = pic(l), dx = im ? (tight ? 10.6 : 13.5) : 0, sb = packText(l), n = wrap(l.n + (l.d ? ` (popust ${qty(l.d)} %)` : '') + (l.dv && /[ab]/.test(q.vat) && l.dv !== q.vat ? ` (DDV ${qty(VAT[l.dv])} %)` : ''), 9, 0, tW - dx), th = n.length * 4.2 + (sb ? 3.8 : 0), pz = tight ? 7.8 : 10.6, hh = im ? Math.max(pz + (tight ? .9 : 1.8), th + (tight ? .7 : 2)) : th + (tight ? 1.3 : 1.7); need(hh, 1); const y1 = y; if (im) { pg.push({ k: 'i', src: im, x: L + 2, y: y1 - 3.7, w: pz, h: pz }); y += (hh - th) / 2 - (tight ? .1 : .9); }
+        const im = pic(l), dx = im ? (tight ? 10.6 : 13.5) : 0, sb = packText(l), n = wrap(tr(l.n) + (l.d ? (EN ? ` (discount ${qty(l.d)}%)` : ` (popust ${qty(l.d)} %)`) : '') + (l.dv && /[ab]/.test(q.vat) && l.dv !== q.vat ? (EN ? ` (VAT ${qty(VAT[l.dv])}%)` : ` (DDV ${qty(VAT[l.dv])} %)`) : ''), 9, 0, tW - dx), th = n.length * 4.2 + (sb ? 3.8 : 0), pz = tight ? 7.8 : 10.6, hh = im ? Math.max(pz + (tight ? .9 : 1.8), th + (tight ? .7 : 2)) : th + (tight ? 1.3 : 1.7); need(hh, 1); const y1 = y; if (im) { pg.push({ k: 'i', src: im, x: L + 2, y: y1 - 3.7, w: pz, h: pz }); y += (hh - th) / 2 - (tight ? .1 : .9); }
         T(qty(l.q), X.q, y, 9, { a: 'r' }); T(l.u, X.u, y, 9, { c: mut }); if (!nalog) { T(money(l.p), X.p, y, 9, { a: 'r' }); T(money(lineNet(l)), R - 2, y, 9, { a: 'r' }); }
         n.forEach(x => { T(x, L + 2 + dx, y, 9); y += 4.2; }); if (sb) T(sb, L + 2 + dx, y - .3, 8, { c: mut }); y = y1 + hh; Ln(L, y - 3.9 + (im ? .1 : 0), R, y - 3.9 + (im ? .1 : 0), '#efeae3', .15);
       }
@@ -111,5 +111,5 @@ function makePdf(S, q, photos, nalog) {
     if (i) d.addPage();
     for (const o of p) if (o.k === 't') { d.setFont('S', o.b ? 'bold' : 'normal'); d.setFontSize(o.z); d.setTextColor(o.c); d.text(o.v, o.x, o.y, o.a ? { align: 'right' } : undefined); } else if (o.k === 'r') { d.setFillColor(o.c); o.r ? d.roundedRect(o.x, o.y, o.w, o.h, o.r, o.r, 'F') : d.rect(o.x, o.y, o.w, o.h, 'F'); } else if (o.k === 'l') { d.setDrawColor(o.c); d.setLineWidth(o.w); d.line(o.x1, o.y1, o.x2, o.y2); } else d.addImage(o.src, imgDim(o.src)[2], o.x, o.y, o.w, o.h, undefined, 'FAST');
   });
-  d.setProperties({ title: `${nalog ? 'Delovni nalog' : 'Predračun'} ${q.no}`, author: S.set.name || '' }); return d.output('blob');
+  d.setProperties({ title: tr(`${nalog ? 'Delovni nalog' : 'Predračun'} ${q.no}`), author: S.set.name || '' }); return d.output('blob');
 }

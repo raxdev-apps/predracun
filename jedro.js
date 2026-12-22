@@ -6,22 +6,24 @@ const num = s => {
   if (typeof s === 'number') return isFinite(s) ? s : 0;
   s = String(s ?? '').replace(/[\s€%]/g, '').replace(/[x×·]/gi, '*').replace(/[:÷]/g, '/').replace(/[−–]/g, '-');
   let i = 0;
-  const one = t => { if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t); };
+  const one = t => { if (EN) { t = t.includes(',') && (t.includes('.') || /,.*,/.test(t)) ? t.replace(/,/g, '') : t.replace(',', '.'); return parseFloat(t); } if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t); };
   const atom = () => { if (s[i] === '(') { i++; const v = sum(); if (s[i] === ')') i++; return v; } if (s[i] === '-') { i++; return -atom(); } const m = /^[\d.,]+/.exec(s.slice(i)); if (!m) return NaN; i += m[0].length; return one(m[0]); };
   const mul = () => { let v = atom(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], w = atom(); if (isNaN(w)) break; v = o === '*' ? v * w : v / w; } return v; };
   const sum = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], w = mul(); if (isNaN(w)) break; v = o === '+' ? v + w : v - w; } return v; };
   const n = sum(); return isFinite(n) ? Math.max(0, Math.min(n, 1e7)) : 0;
 };
 const isExpr = s => /[\d)][\s]*[-+*x×:÷/−]/i.test(String(s));
-const group = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const money = n => { const [a, b] = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + group(a) + ',' + b; };
-const eur = n => money(n) + ' €';
-const qty = n => { const [a, b] = String(r2(n)).split('.'); return group(a) + (b ? ',' + b : ''); };
-const raw = n => n ? String(r2(n)).replace('.', ',') : '';
+const group = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, EN ? ',' : '.'), DP = EN ? '.' : ',';
+/* Shranjene mere so zapisane v jeziku, v katerem so nastale. Za prikaz se zamenja samo decimalno ločilo. */
+const nv = v => /^\d+[.,]\d+$/.test(v ?? '') ? String(v).replace(/[.,]/, DP) : v;
+const money = n => { const [a, b] = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + group(a) + DP + b; };
+const euro = s => EN ? (/^[-−+]/.test(s) ? s[0] + '€' + s.slice(1) : '€' + s) : s + ' €', eur = n => euro(money(n));
+const qty = n => { const [a, b] = String(r2(n)).split('.'); return group(a) + (b ? DP + b : ''); };
+const raw = n => n ? String(r2(n)).replace('.', DP) : '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number), t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
-const fdate = iso => { const [y, m, d] = (iso || today()).split('-').map(Number); return `${d}. ${m}. ${y}`; };
+const fdate = iso => { const [y, m, d] = (iso || today()).split('-').map(Number); return EN ? `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}` : `${d}. ${m}. ${y}`; };
 
 const WHOLE = new Set(['kos', 'vreča', 'par', 'os', 'sedež', ...WHOLE_EXTRA]);
 const newState = () => ({
