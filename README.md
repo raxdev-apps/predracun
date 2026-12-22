@@ -1,4 +1,4 @@
-# Predračun v minuti (RAXDEV) 2.2.0
+# Predračun v minuti (RAXDEV) 2.2.1
 
 1. Vsebino te mape naloži v repozitorij, `raxdev-apps/predracun` (naslov bo raxdev-apps.github.io/predracun/).
 2. Settings > Pages > Deploy from a branch > main / root.
@@ -17,3 +17,5 @@ Ob vsaki spremembi datotek povečaj številko različice v prvi vrstici `sw.js`,
 
 Podatki so v napravi (IndexedDB), po prijavi z Google pa tudi v tabeli `app_saves` (brez fotografij).
 Knjižnica: jsPDF 2.5.2 (MIT). Pisavi: Figtree in Open Sans (OFL).
+
+© 2026 RAXDEV. Vse pravice pridržane. Koda je vidna zaradi gostovanja in ni odprta koda, glej `LICENSE`.

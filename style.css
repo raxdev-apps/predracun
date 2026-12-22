@@ -167,3 +167,5 @@ body.off #top::before{content:"Brez interneta · vse se shranjuje v napravo";dis
 @media(max-width:420px){.acts .dl{display:none!important}}
 @media print{#ops{display:none!important}@page{size:A4;margin:0}html,body{background:#fff!important;padding:0!important;margin:0}#top,#nav,#bar,#toast,.np,.rxc,.rxc-holder,.rxc-wrap{display:none!important}main{padding:0;display:block;max-width:none;animation:none}.doc{display:block;max-width:none}.sheet{box-shadow:none;border-radius:0;break-after:page;width:210mm;height:296.5mm}.sheet:last-child{break-after:auto}.page{width:210mm;height:297mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.legal a{color:var(--act);font-weight:600;text-underline-offset:3px}.legal{line-height:1.6}

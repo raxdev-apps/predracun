@@ -1,3 +1,4 @@
+/*! © 2026 RAXDEV. Zbirka poklicev, del in normativov je varovana. Uporaba drugje ni dovoljena. */
 /* Baza znanja: poklici, postavke, dela (mere -> postavke). Vse cene so vzorčne, neto v EUR.
    Postavka: [ime, enota, cena, 'd'=delo | 'm'=material, ure na enoto]
    Vrstica dela: [postavka, osnova(v), normativ, {p: velikost pakiranja, u: enota normativa, per: na kaj}] */

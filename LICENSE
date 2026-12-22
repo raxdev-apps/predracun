@@ -1,0 +1,19 @@
+© 2026 RAXDEV. Vse pravice pridržane. / All rights reserved.
+
+Ta repozitorij je javno viden zaradi gostovanja (GitHub Pages) in NI odprta koda.
+Brez predhodnega pisnega dovoljenja ni dovoljeno kopirati, spreminjati, objavljati,
+razširjati, prodajati ali uporabiti kode, oblikovanja, besedil, ikon, predlog in zbirk
+podatkov (v celoti ali delno) v drugih izdelkih ali za učenje umetne inteligence.
+Pravice, ki jih uporabnikom dajejo zakon in pogoji GitHuba, ostanejo nespremenjene.
+
+This repository is publicly visible for hosting purposes and is NOT open source.
+No part of the code, design, texts, icons, templates or databases may be copied, modified,
+published, distributed, sold, used in other products or used for AI training without prior
+written permission. Rights granted by law and by GitHub's terms are unaffected.
+
+Pogoji in kontakt / Terms and contact: https://raxdev-apps.github.io/pravice.html
+
+Komponente drugih avtorjev / Third-party components keep their own licences:
+- jsPDF 2.5.2 (MIT), lib/jspdf.umd.min.js
+- Figtree (SIL Open Font License 1.1), lib/f*.woff2
+- Open Sans (SIL Open Font License 1.1), lib/pdf-font.js

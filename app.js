@@ -1,3 +1,4 @@
+/*! Predračun v minuti © 2026 RAXDEV. Vse pravice pridržane. Ni odprta koda. https://raxdev-apps.github.io/pravice.html */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (p, c = 'i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -67,7 +68,7 @@ const views = {
   start() {
     nav(0); $('#bar').innerHTML = S.pick?.length ? `<div><span class="sum"><span>Izbrano: ${S.pick.length}</span></span><button class="go" data-a="startGo">Začni</button></div>` : '';
     $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj si po poklicu?</h1>${METER}<p>Izberi enega ali več. Dela, material in normativi so že pripravljeni.</p></div></div>`;
-    return TGROUPS.map(([g, ks]) => `<section class="col" style="gap:10px"><h2>${g}</h2><div class="jobs pick">${ks.map(k => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(TRADES[k][1])}<b>${TRADES[k][0]}</b></button>`).join('')}</div></section>`).join('');
+    return TGROUPS.map(([g, ks]) => `<section class="col" style="gap:10px"><h2>${g}</h2><div class="jobs pick">${ks.map(k => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(TRADES[k][1])}<b>${TRADES[k][0]}</b></button>`).join('')}</div></section>`).join('') + `<p class="mut legal">Z uporabo sprejemaš ${LEGAL[0]}. Kako ravnamo s podatki tvojih strank, piše v ${LEGAL[1]}.</p>`;
   },
   hello() {
     nav(0); $('#bar').innerHTML = `<div><button class="txt grow" data-a="helloGo">Preskoči</button><button class="go" data-a="helloGo">Nadaljuj</button></div>`;
@@ -156,7 +157,7 @@ const views = {
     <section class="card"><h2>Videz aplikacije</h2><div class="seg">${[['auto', 'Samodejno'], ['light', 'Svetel'], ['dark', 'Temen']].map(([k, l]) => `<button data-a="themeSet" data-k="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div></section>
     <section class="card"><h2>Poklici</h2><div class="chips" style="flex-wrap:wrap">${Object.entries(TRADES).map(([k, [n]]) => `<button data-a="tradeT" data-k="${k}" aria-pressed="${S.trades.includes(k)}">${n}</button>`).join('')}</div></section>
     ${HOSTED ? '' : `<section class="card"><h2>Delo brez interneta</h2><p id="offst" class="mut">Preverjam …</p>${canInst() ? `<button class="sec" data-a="install">${ic(I.down)}Namesti aplikacijo</button>` : ''}</section>`}
-    <section class="card"><h2>Kje so podatki?</h2><p class="mut">Predračuni, podatki strank in fotografije so v tej napravi. Če se prijaviš z Google, se predračuni s podatki strank in podpisi shranijo tudi v tvoj RAXDEV račun (strežnik v EU). Fotografije se ne prenašajo. Glas pretvori v besedilo brskalnik, posnetka ne hranimo.</p></section>
+    <section class="card"><h2>Kje so podatki?</h2><p class="mut">Predračuni, podatki strank in fotografije so v tej napravi. Če se prijaviš z Google, se predračuni s podatki strank in podpisi shranijo tudi v tvoj RAXDEV račun (strežnik v EU). Fotografije se ne prenašajo. Glas pretvori v besedilo brskalnik, posnetka ne hranimo.</p><p class="legal">${LEGAL[0].replace('pogoje', 'Pogoji')} · ${LEGAL[1].replace('politiki', 'Politika')}<br><span class="mut">© 2026 RAXDEV. Vse pravice pridržane.</span></p></section>
     <section class="card"><h2>Varnostna kopija</h2><p class="mut">Za vsak primer lahko vse, tudi fotografije, shraniš v datoteko. ${S.backup ? 'Zadnja kopija: ' + fdate(S.backup) + '.' : 'Kopije še nisi naredil.'}</p><div class="row"><button class="sec" data-a="export">Shrani kopijo</button><button class="sec" data-a="import">Obnovi iz kopije</button></div></section>
     <a class="rax" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener"><i>RX</i><span><b>Predračun v minuti je izdelek RAXDEV</b><span>Oglej si še druge aplikacije</span></span></a></div></div>`;
   }
@@ -167,6 +168,7 @@ const PAL = [['#b93a14', 'opečnata'], ['#1f4e79', 'modra'], ['#2f6b3a', 'zelena
 const colHtml = () => `<div><h3>Barva</h3><div class="row sws">${[...(S.set.logoC ? [[S.set.logoC, 'iz logotipa']] : []), ...PAL].map(([c, n]) => `<button style="background:${esc(c)}" data-a="color" data-k="${esc(c)}" aria-label="Barva: ${n}" aria-pressed="${S.set.color === c}"></button>`).join('')}</div></div>`;
 const instHtml = () => canInst() ? `<button class="inst" data-a="install"><img src="icons/icon-192.png" alt=""><span><b>Namesti na telefon ali računalnik</b><span>Svoja ikona, hitrejši zagon in delo brez interneta</span></span>${ic(I.down)}</button>` : '';
 const offState = async () => { const e = $('#offst'); if (!e) return; let ok = false; try { ok = !!navigator.serviceWorker?.controller && (await caches.keys()).some(k => k.startsWith('pvm-')); } catch { } e.textContent = ok ? 'Pripravljeno. Mere, slike, izračun, podpis in PDF delujejo brez interneta. Pošlješ, ko je spet na voljo.' : 'Še ni pripravljeno. Z internetom osveži stran in počakaj nekaj sekund.'; };
+const LEGAL = [['pravice.html', 'pogoje uporabe'], ['zasebnost.html', 'politiki zasebnosti']].map(([u, t]) => `<a href="https://raxdev-apps.github.io/${u}#predracun" target="_blank" rel="noopener">${t}</a>`);
 const brand = () => '<div class="brand"><img src="icons/favicon.svg" alt=""><span>Predračun v minuti<small>by RAXDEV</small></span></div>';
 function jobsHtml() {
   let js = JOBS.filter(j => find ? match(j.n + ' ' + j.s + ' ' + TRADES[j.t][0], find) : tradeF ? j.t === tradeF : S.trades.includes(j.t));
