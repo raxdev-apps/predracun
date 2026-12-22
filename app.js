@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (p, c = 'i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
-  copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', home: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', tag: '<path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/>', gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  tap: '<path d="M9 12V5a2 2 0 0 1 4 0v6l5 1.200q2 .600 1.600 2.800L18.500 21H11l-4.500-6q1-1.800 2.500-.800z"/>', check: '<path d="M5 4h14v17H5zM9 2.500h6V6H9zM8.500 13l2.500 2.500 4.500-5"/>', copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', home: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', tag: '<path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/>', gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', cam: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>', send: '<path d="M21 3 3 11l7 3 3 7z"/>', eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>', star: '<path d="m12 4 2.500 5 5.500.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.500-.800z"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', mic: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM13 20h7"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>', user: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.500-4 3.500-6 7-6s6.500 2 7 6"/>'
 };
 const HOSTED = !!(window.claude && window.claude.use);   // predogled v Claudu: brez deljenja in tiskanja
@@ -91,7 +91,7 @@ function roomSvg(rooms, flat) {
   return `<svg class="room${r ? '' : ' ghost'}" viewBox="0 0 300 152" role="img" aria-label="Skica prostora">${poly('w1', [0, 0, 0], [a, 0, 0], [a, 0, h], [0, 0, h])}${poly('w2', [0, 0, 0], [0, b, 0], [0, b, h], [0, 0, h])}${poly('fl', [0, 0, 0], [a, 0, 0], [a, b, 0], [0, b, 0])}${r ? lab([a, b / 2, 0], qty(b) + ' m', 8, 14, 'start') + lab([a / 2, b, 0], qty(a) + ' m', -8, 14, 'end') + (flat ? '' : lab([a, 0, h / 2], qty(h) + ' m', 6, 4, 'start')) + lab([a / 2, b / 2, 0], qty(a * b) + ' m²', 0, 5, 'middle') : ''}</svg>`;
 }
 const nav = on => { $('#nav').hidden = !on; if (on) $('#nav').innerHTML = [['home', 'Novo', I.home], ['list', 'Predračuni', I.doc], ['cat', 'Cenik', I.tag], ['set', 'Podjetje', I.gear]].map(([k, l, p]) => `<button data-a="nav" data-v="${k}" ${V.v === k ? 'aria-current="page"' : ''}>${ic(p)}${l}</button>`).join(''); };
-const qRow = q => `<div class="li qr"><button class="op" data-a="open" data-id="${q.id}"><span class="m"><b>${esc(q.client.name || 'Brez stranke')}</b><span>${esc(q.no)} · ${fdate(q.date)}${q.status === 'poslan' && addDays(q.date, 5) < today() ? ' · čaka na odgovor' : ''}${q.groups[0] ? ' · ' + esc(q.groups[0].name) : ''}</span></span><span><span class="num">${eur(totals(q).all)}</span><br><span class="st ${q.status}">${q.queued ? 'čaka na pošiljanje' : esc(q.status)}</span></span></button><button class="cp" data-a="copyQ" data-id="${q.id}" aria-label="Kopiraj predračun ${esc(q.no)}">${ic(I.copy)}</button></div>`;
+const qRow = q => `<div class="li qr"><button class="op" data-a="open" data-id="${q.id}"><span class="m"><b>${esc(q.client.name || 'Brez stranke')}</b><span>${esc(q.no)} · ${fdate(q.date)}${q.status === 'poslan' && addDays(q.date, 5) < today() ? ' · čaka na odgovor' : ''}${q.groups[0] ? ' · ' + esc(q.groups[0].name) : ''}</span></span><span><span class="num">${eur(totals(q).all)}</span><br><span class="st ${q.status}">${q.queued ? 'čaka na pošiljanje' : q.ready ? 'za na objekt' : esc(q.status)}</span></span></button><button class="cp" data-a="copyQ" data-id="${q.id}" aria-label="Kopiraj predračun ${esc(q.no)}">${ic(I.copy)}</button></div>`;
 
 const views = {
   start() {
@@ -115,9 +115,9 @@ const views = {
   home() {
     nav(1); $('#bar').innerHTML = '';
     const add = V.add && S.quotes.find(q => q.id === V.add);
-    if (add) head('Dodaj delo na ' + add.no, 'backQ'); else { $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj boš delal?</h1>${ART[skinOf()]}<p>Izberi delo, vpiši mere, slikaj. Ostalo je pripravljeno.</p></div></div>`; }
+    if (add) head('Dodaj delo na ' + add.no, 'backQ'); else { $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj boš delal?</h1>${ART[skinOf()]}<p>Povej, napiši ali poklikaj. Na objektu ali že doma vnaprej.</p></div></div>`; }
     if (add) nav(0);
-    return `${add ? '' : (S.set.tour || S.quotes.length ? '' : helpBtn()) + prepCard() + queueHtml() + waitHtml() + (S.quotes.length ? '' : instHtml())}<div class="find"><div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div><button class="go" data-a="voice" aria-label="${canHear() ? 'Povej delo' : 'Napiši delo'}">${ic(canHear() || !SRec ? I.mic : I.pen)}<span>${canHear() || !SRec ? 'Povej' : 'Napiši'}</span></button></div>
+    return `${add ? '' : (S.set.tour || S.quotes.length ? '' : helpBtn()) + readyHtml() + prepCard() + queueHtml() + waitHtml() + (S.quotes.length ? '' : instHtml())}<div class="find"><div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div><button class="go" data-a="voice" aria-label="${canHear() ? 'Povej delo' : 'Napiši delo'}">${ic(canHear() || !SRec ? I.mic : I.pen)}<span>${canHear() || !SRec ? 'Povej' : 'Napiši'}</span></button></div>
     <div class="chips" role="group" aria-label="Poklic"><button data-a="trade" data-k="" aria-pressed="${!tradeF}">Moja dela</button>${[...S.trades, ...Object.keys(TRADES).filter(k => !S.trades.includes(k))].map(k => `<button data-a="trade" data-k="${k}" aria-pressed="${tradeF === k}">${TRADES[k][0]}</button>`).join('')}</div>
     <div id="jobs">${jobsHtml()}</div>
     ${add ? '' : `<button class="sec" data-a="blank">${ic(I.plus)}Prazen predračun</button>
@@ -156,6 +156,7 @@ const views = {
     </div><div class="col">
     ${gs.map(g => { const G = q.groups.find(x => x.id === g.id); return `<section class="list"><div class="lh row sp"><div class="grow"><h2>${esc(g.name)}</h2><span class="mut">${esc(measuresText(G)) || 'brez mer'}</span></div>${G?.jd ? `<button class="sec" data-a="remeasure" data-g="${g.id}">Popravi mere</button>` : ''}</div>${[['d', 'Delo'], ['m', 'Material']].map(([k, n]) => { const l = g.lines.filter(x => x.t === k); return l.length ? `<div class="sub"><span class="tag ${k}"></span>${n}<b>${eur(r2(l.reduce((a, x) => a + lineNet(x), 0)))}</b></div>${l.map(ln).join('')}` : ''; }).join('') || '<p class="mut" style="padding:14px 16px">Ni postavk.</p>'}</section>`; }).join('') || '<div class="empty">Predračun je še prazen. Dodaj postavko ali pripravljeno delo.</div>'}
     <div class="row"><button class="sec grow" data-a="addLine">${ic(I.plus)}Postavka</button><button class="sec grow" data-a="addJob">${ic(I.plus)}Še eno delo</button></div>
+    ${q.lines.length ? q.ready ? `<div class="opom row sp"><span><b>Pripravljeno za na objekt</b><br>${readyDay(q.ready.on)}</span><span class="row"><button class="txt" data-a="ready">Spremeni</button><button class="go" data-a="check" data-id="${q.id}">Preveri</button></span></div>` : `<button class="inst" data-a="ready">${ic(I.check)}<span><b>Shrani za na objekt</b><span>Pripravi vnaprej, na objektu samo preveriš</span></span></button>` : ''}
     ${q.alt ? `<div class="row"><button class="txt" data-a="altName">Preimenuj izvedbi</button><button class="txt" data-a="altDel">Odstrani to izvedbo</button></div>` : q.lines.length ? '<button class="txt" data-a="altAdd">Ponudi še boljšo izvedbo</button>' : ''}
     ${sug.length ? `<div class="opom"><b>Si na kaj pozabil?</b><div class="chips">${sug.map(x => `<button data-a="sug" data-i="${x.i}" data-g="${x.g}" data-n="${x.n}">+ ${esc(item(S, x.i).n)}</button>`).join('')}</div></div>` : ''}
     </div></div>`;
@@ -280,7 +281,7 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
 }
 const pdfNow = () => { const q = Q(); try { return makePdf(S, q, freeze(q), V.nalog); } catch (e) { console.error(e); toast('PDF ni uspel. Poskusi z manj fotografijami.'); return null; } };
-const sent = q => { if (q.status === 'osnutek' && !V.nalog) { q.status = 'poslan'; } if (!V.nalog) { q.sentAt = today(); delete q.nudge; delete q.queued; badge(); } rememberClient(q.client); save(); };
+const sent = q => { if (q.status === 'osnutek' && !V.nalog) { q.status = 'poslan'; } if (!V.nalog) { q.sentAt = today(); delete q.nudge; delete q.queued; delete q.ready; delete q.ok; badge(); } rememberClient(q.client); save(); };
 
 const A = {
   instNow: async () => { const p = window.__inst; if (!p) return; window.__inst = null; if ($('#dlg').open) closeSheet(); p.prompt(); await p.userChoice?.catch?.(() => { }); keep(); },
@@ -316,8 +317,8 @@ const A = {
   blank: () => { const q = newQuote(); save(); go('quote', { id: q.id }); },
   demo: () => { const jd = { job: 'kopalnica', rooms: [{ d: '2,4', s: '2', v: '2,5', o: '2,5' }], vals: { plo: true }, km: '20', photos: [] }, q = newQuote(); Object.assign(q.client, { name: 'Ana Primer (vzorec)', addr: 'Vzorčna ulica 1, 4000 Kranj' }); const g = { id: uid(), name: 'Kopalnica v celoti', jd }; q.groups.push(g); q.lines = build(S, jd, g.id); save(); go('quote', { id: q.id }); },
   open: async e => { const q = S.quotes.find(x => x.id === e.dataset.id); await loadPh(q.photos); go('quote', { id: q.id }); },
-  qBack: () => go('home'), toQuote: () => go('quote', { id: V.id }), backQ: () => { find = ''; go('quote', { id: V.add }); },
-  jobBack: () => { const jd = V.jd; const fin = () => { S.wip = null; save(); jd.edit ? go('quote', { id: jd.edit.q }) : jd.add ? go('home', { add: jd.add }) : go('home'); };
+  qBack: () => go('home'), toQuote: () => go('quote', { id: V.id }), backQ: () => { find = ''; backTo(S.quotes.find(q => q.id === V.add)); },
+  jobBack: () => { const jd = V.jd; const fin = () => { S.wip = null; save(); jd.edit ? backTo(S.quotes.find(x => x.id === jd.edit.q)) : jd.add ? go('home', { add: jd.add }) : go('home'); };
     if (!jd.edit && (jd.photos.length || build(S, jd, 'x').length && JB(jd.job).in.some(i => i.t === 'm'))) ask('Zavržem vnesene mere?', 'Mere in fotografije tega dela še niso v predračunu.', 'Zavrzi', () => { jd.photos.forEach(p => del('ph:' + p.id).catch(() => { })); fin(); }); else fin(); },
   roomAdd: () => { const l = V.jd.rooms.at(-1); V.jd.rooms.push({ d: '', s: '', v: l.v, o: l.o }); save(); keep(); $(`#r-${V.jd.rooms.length - 1}-d`).focus(); },
   roomDel: () => { V.jd.rooms.pop(); save(); keep(); },
@@ -327,13 +328,13 @@ const A = {
     buzz(12);
     const jd = V.jd, j = JB(jd.job), keepVals = {}; for (const i of j.in) if ((i.t === 'b' || i.t === 'c') && jd.vals[i.k] !== undefined) keepVals[i.k] = jd.vals[i.k];
     S.last[j.id] = { vals: keepVals, mat: jd.mat }; S.wip = null;
-    if (jd.edit) { const q = S.quotes.find(x => x.id === jd.edit.q), g = q.groups.find(x => x.id === jd.edit.g); g.jd = strip(jd); q.photos = jd.photos; rebuild(S, q, g); save(); go('quote', { id: q.id }); toast('Količine so posodobljene.'); return; }
+    if (jd.edit) { const q = S.quotes.find(x => x.id === jd.edit.q), g = q.groups.find(x => x.id === jd.edit.g); g.jd = strip(jd); q.photos = jd.photos; rebuild(S, q, g); save(); backTo(q); toast('Količine so posodobljene.'); return; }
     S.use[j.id] = (S.use[j.id] || 0) + 1;
     const q = S.quotes.find(x => x.id === jd.add) || newQuote(), g = { id: uid(), name: j.n, jd: strip(jd) };
     if (VAT22.has(j.t) && q.vat === 'a' && !q.groups.length) q.vat = 'b';
     if (jd.client && !q.client.name) q.client.name = jd.client;
     if (q.lines.some(l => l.item === 'zascita')) g.rm = ['zascita']; // skupni strošek le enkrat
-    q.groups.push(g); q.lines.push(...build(S, jd, g.id).filter(l => !(g.rm || []).includes(l.item))); q.photos.push(...jd.photos); save(); go('quote', { id: q.id });
+    q.groups.push(g); q.lines.push(...build(S, jd, g.id).filter(l => !(g.rm || []).includes(l.item))); q.photos.push(...jd.photos); save(); backTo(q);
   },
   remeasure: e => { const q = Q(), g = q.groups.find(x => x.id === e.dataset.g), jd = JSON.parse(JSON.stringify(g.jd)); jd.photos = [...q.photos]; jd.edit = { q: q.id, g: g.id }; go('job', { jd }); },
   addJob: () => { find = ''; tradeF = ''; go('home', { add: V.id }); },
@@ -454,7 +455,7 @@ function signSheet() {
   if ($('#sg-v')) $('#sg-v').onclick = e => { const t = e.target.closest('button'); if (!t) return; pick = +t.dataset.k; $('#sg-v').querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === t)); };
   $('#sg-ok').onclick = () => {
     const n = $('#sg-n').value.trim(); if (!n) { $('#sg-n').focus(); return; } if (!ink) return; const x0 = Math.max(0, box[0] - 5), y0 = Math.max(0, box[1] - 5), w = Math.min(b.width, box[2] + 5) - x0, h = Math.min(b.height, box[3] + 5) - y0, o = document.createElement('canvas'), k = Math.min(1, 340 / w); o.width = w * k; o.height = h * k; o.getContext('2d').drawImage(c, x0 * dp, y0 * dp, w * dp, h * dp, 0, 0, o.width, o.height);
-    if (!q.client.name) q.client.name = n; if (q.alt && !nal && pick !== (q.ai || 0)) swapAlt(q); const d = new Date(); (q.signs ||= {})[nal ? 'n' : 'q'] = { src: o.toDataURL('image/png'), name: n, at: `${fdate(today())} ob ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`, key: hashStr(signKey(q)) }; if (!nal) q.status = 'sprejet'; rememberClient(q.client); save(); closeSheet(); render(); buzz(30); toast(nal ? 'Delo je potrjeno.' : 'Podpisano. Predračun je sprejet.');
+    if (!q.client.name) q.client.name = n; if (q.alt && !nal && pick !== (q.ai || 0)) swapAlt(q); const d = new Date(); (q.signs ||= {})[nal ? 'n' : 'q'] = { src: o.toDataURL('image/png'), name: n, at: `${fdate(today())} ob ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`, key: hashStr(signKey(q)) }; if (!nal) { q.status = 'sprejet'; delete q.ready; delete q.ok; } rememberClient(q.client); save(); closeSheet(); render(); buzz(30); toast(nal ? 'Delo je potrjeno.' : 'Podpisano. Predračun je sprejet.');
   };
 }
 const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
@@ -506,7 +507,7 @@ function dictated(d, li) {
   if (d.disc) q.disc = d.disc; if (d.days) q.days = d.days; if (d.vat && S.set.vat) q.vat = d.vat; if (d.note) q.note = d.note + (q.note ? '\n' + q.note : ''); q.photos.push(...li.photos); q.said = (q.said ? q.said + '\n' : '') + li.text; return q;
 }
 
-Object.assign(views, TOUR_V); Object.assign(A, TOUR_A);
+Object.assign(views, TOUR_V, checkView); Object.assign(A, TOUR_A, CHECK_A);
 Object.assign(A, {
   voice: () => { const li = { listen: 1, text: '', photos: [], add: V.add || '' }; V = { v: 'listen', li, auto: canHear() }; render(); scrollTo(0, 0); },
   liMic: () => { want ? hearStop('Ustavljeno. Tapni za nadaljevanje.') : hearStart(); }, liJob: e => { (V.li.pick ||= {})[e.dataset.i] = e.dataset.id; keepText(); understand(); },
@@ -546,6 +547,7 @@ document.addEventListener('input', e => {
   if (id === 'find') { find = t.value; $('#jobs').innerHTML = jobsHtml(); } else if (id === 'findq') { find = t.value; $('#ql').innerHTML = listHtml(); } else if (id === 'findc') { find = t.value; $('#cl').innerHTML = catHtml(); } else if (id === 'findl') addList(t.value);
   else if (id === 'li-t') { base = t.value; heard = ''; if (rec) { const o = rec; rec = null; try { o.abort(); } catch { } if (want) setTimeout(hearRun, 1200); } understand(); }
   else if (d.price) { const it = d.price, v = num(t.value); if (S.own[it]) S.own[it].p = v; else if (t.value.trim()) (S.cat[it] ||= {}).p = r2(v); else if (S.cat[it]) delete S.cat[it].p; t.closest('.li')?.classList.toggle('mine', !!t.value.trim()); save(); }
+  else if (d.ck) checkInput(t);
   else if (V.v === 'job' && !t.closest('dialog')) {
     const jd = V.jd; if (d.room) jd.rooms[d.room][d.k] = t.value; else if (id === 'i-mat') jd.mat = t.checked; else if (id === 'i-km') jd.km = t.value; else if (d.k) { if (t.type === 'checkbox') jd.vals[d.k] = t.checked; else if (t.value.trim() === '' && JB(jd.job).in.find(i => i.k === d.k).t === 'm') delete jd.vals[d.k]; else jd.vals[d.k] = t.value; t.classList.remove('auto'); } else return; save(); live();
   } else if (d.s) { S.set[d.s] = t.value; save(); miniLater(); } else if (id === 's-vat') { S.set.vat = t.checked; save(); miniLater(); } else if (id === 's-urno') { S.set.urno = t.checked; save(); }
@@ -574,14 +576,14 @@ const fix = s => {
   const n = newState(), o = { ...n, ...s, set: { ...n.set, ...s.set }, at: { ...s.at }, dead: { ...s.dead } };
   if (o.set.logo && !IMG.test(o.set.logo)) o.set.logo = ''; if (!HEX.test(o.set.color)) o.set.color = '#b93a14'; if (!HEX.test(o.set.logoC || '')) o.set.logoC = ''; if (!TPL[o.set.tpl]) o.set.tpl = 'moderen';
   o.trades = (o.trades || []).filter(k => TRADES[k]); o.quotes = (o.quotes || []).filter(q => OKID.test(q?.id) && Array.isArray(q.lines) && Array.isArray(q.groups));
-  for (const q of o.quotes) { q.photos = (q.photos || []).filter(p => OKID.test(p.id)); q.no = String(q.no); if (!['osnutek', 'poslan', 'sprejet', 'zavrnjen'].includes(q.status)) q.status = 'osnutek'; if (!/^\d{4}-\d\d-\d\d$/.test(q.date)) q.date = today(); if (!(q.vat in VAT)) q.vat = 'b'; q.lines = q.lines.filter(l => OKID.test(l.id)); q.groups = q.groups.filter(g => OKID.test(g.id)); for (const g of q.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; for (const l of q.lines) { l.q = +l.q || 0; l.p = +l.p || 0; l.t = l.t === 'm' ? 'm' : 'd'; if (!OKID.test(l.g)) l.g = ''; } }
+  for (const q of o.quotes) { if (q.ready) q.ready = { on: /^\d{4}-\d\d-\d\d$/.test(q.ready.on) ? q.ready.on : '', was: +q.ready.was || 0 }; if (q.ok && typeof q.ok !== 'object') delete q.ok; q.photos = (q.photos || []).filter(p => OKID.test(p.id)); q.no = String(q.no); if (!['osnutek', 'poslan', 'sprejet', 'zavrnjen'].includes(q.status)) q.status = 'osnutek'; if (!/^\d{4}-\d\d-\d\d$/.test(q.date)) q.date = today(); if (!(q.vat in VAT)) q.vat = 'b'; q.lines = q.lines.filter(l => OKID.test(l.id)); q.groups = q.groups.filter(g => OKID.test(g.id)); for (const g of q.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; for (const l of q.lines) { l.q = +l.q || 0; l.p = +l.p || 0; l.t = l.t === 'm' ? 'm' : 'd'; if (!OKID.test(l.g)) l.g = ''; } }
   for (const [k, x] of Object.entries(o.own = { ...o.own })) if (!OKID.test(k) || !x) delete o.own[k]; o.sets = (o.sets || []).filter(x => OKID.test(x?.id) && Array.isArray(x.lines)); for (const x of o.sets) { if (x.groups && !Array.isArray(x.groups)) delete x.groups; if (x.groups) { x.groups = x.groups.filter(g => OKID.test(g.id)); for (const g of x.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; } } o.pics = Object.fromEntries(Object.entries(o.pics || {}).filter(([k, v]) => (OKID.test(k) || ITEMS[k]) && (v === '' || IMG.test(v) && v.length < 6e4))); if (!SKINS[o.set.skin]) o.set.skin = 'meter'; o.clients = (o.clients || []).filter(c => c?.name);
   for (const q of o.quotes) { if (q.alt && !(Array.isArray(q.alt.lines) && Array.isArray(q.alt.groups))) delete q.alt; if (q.alt) { q.ai = q.ai ? 1 : 0; q.alt.lines = q.alt.lines.filter(l => OKID.test(l.id)); q.alt.groups = q.alt.groups.filter(g => OKID.test(g.id)); for (const g of q.alt.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; for (const l of q.alt.lines) { l.q = +l.q || 0; l.p = +l.p || 0; l.t = l.t === 'm' ? 'm' : 'd'; if (!OKID.test(l.g)) l.g = ''; } } for (const k in q.signs || {}) if (!IMG.test(q.signs[k]?.src || '')) delete q.signs[k]; }
   const old = Date.now() - 180 * 864e5; for (const k in o.dead) if (!(o.dead[k] > old)) delete o.dead[k]; return o;
 };
 
 /* ---------- račun ---------- */
-const afterSync = () => { if (V.v === 'start' && S.trades.length) V = { v: 'home' }; if (V.id && !Q()) V = { v: 'home' }; if (V.v !== 'job' && V.v !== 'listen' && V.v !== 'prep' && V.v !== 'tour' && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); };
+const afterSync = () => { if (V.v === 'start' && S.trades.length) V = { v: 'home' }; if (V.id && !Q()) V = { v: 'home' }; if (V.v !== 'job' && V.v !== 'listen' && V.v !== 'prep' && V.v !== 'tour' && V.v !== 'check' && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); };
 const cloud = {
   /* prijavljen uporabnik: prvič prevzame podatke naprave, ob drugem računu se podatki zamenjajo in ne pomešajo */
   async user(id) {
