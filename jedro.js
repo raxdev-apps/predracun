@@ -27,7 +27,7 @@ const WHOLE = new Set(['kos', 'vreča', 'par', 'os', 'sedež', ...WHOLE_EXTRA]);
 const newState = () => ({
   v: 1, trades: [], set: { name: '', addr: '', tax: '', iban: '', phone: '', email: '', web: '', logo: '', vat: true, urno: false, urna: 28, marza: 0, days: 15, pay: 'Plačilo v 8 dneh po izstavitvi računa.', note: 'Cena je informativna in temelji na ocenjenih merah. Končni obračun se izvede po dejansko opravljenih delih.', color: '#b93a14', tpl: 'moderen', prefix: 'P', detail: 'vse', hours: true },
   at: {}, dead: {}, uid: '',
-  cat: {}, own: {}, norm: {}, sets: [], clients: [], quotes: [], use: {}, last: {}, learn: {}, wip: null, backup: 0
+  cat: {}, own: {}, norm: {}, sets: [], clients: [], quotes: [], use: {}, last: {}, learn: {}, fav: {}, prep: null, wip: null, backup: 0
 });
 /* Postavka z mojstrovimi popravki */
 function item(S, id) {

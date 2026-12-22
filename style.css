@@ -169,3 +169,16 @@ body.off #top::before{content:"Brez interneta · vse se shranjuje v napravo";dis
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .legal a{color:var(--act);font-weight:600;text-underline-offset:3px}.legal{line-height:1.6}
+
+.ear{display:grid;justify-items:center;gap:8px;padding:14px;width:100%;border-radius:18px;background:var(--soft)}.ear b{font-size:20px;font-weight:800}
+.ear .wave{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:var(--onact)}.ear .wave svg{width:40px;height:40px}
+.hear .ear .wave{animation:ear 1.6s ease-out infinite}@keyframes ear{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--act) 55%,transparent)}100%{box-shadow:0 0 0 26px transparent}}
+#li-t{min-height:112px;font-size:17px;line-height:1.5}
+.heard{gap:8px}.heard ul{list-style:none;margin:0;padding:0}.heard li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}.heard li b{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.heard li span{color:var(--mut)}.heard .need b,.heard .need span{color:var(--act)}
+.tips{margin:0;padding-left:18px;display:grid;gap:6px}
+.prices .li{cursor:text}.prices input{width:96px;min-height:48px;text-align:right;font-size:19px;font-weight:800;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 10px}.prices .u{color:var(--mut)}.prices .mine input{border-color:var(--act);background:var(--soft)}.prices input::placeholder{color:var(--mut);opacity:.75;font-weight:400}
+@media(prefers-reduced-motion:reduce){.hear .ear .wave{animation:none!important;outline:6px solid var(--sun)}}
+
+.prices .li{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+#toast.on{pointer-events:none}#toast.on button{pointer-events:auto}
+.opom .chips button{max-width:100%;white-space:normal;text-align:left;height:auto;min-height:44px;line-height:1.25}

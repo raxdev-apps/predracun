@@ -1,7 +1,7 @@
 /* Google račun: skupna knjižnica RAXDEV Cloud (/assets/rx-cloud/rx-cloud.js), tabela app_saves.
    Podatki dveh naprav se ZDRUŽIJO (novejša sprememba zmaga), zato izbira »katero stanje obdržim« ni potrebna.
    V oblak gredo logotip, podjetje, cenik, stranke in predračuni. Fotografije ostanejo v napravi. */
-const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last', 'learn'], CK = 'pvm_state';
+const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last', 'learn', 'fav', 'prep', 'matDef'], CK = 'pvm_state';
 let snapJ = {}, chain = Promise.resolve();
 const qJson = ({ upd, ...r }) => JSON.stringify(r);
 function prime(S) { snapJ = {}; for (const k of SEC) snapJ[k] = JSON.stringify(S[k]); for (const q of S.quotes) snapJ['q' + q.id] = qJson(q); }
