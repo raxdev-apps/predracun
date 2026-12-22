@@ -1,13 +1,18 @@
 /* Računsko jedro: brez dostopa do zaslona, da ga je mogoče preizkusiti posebej. */
 const r2 = x => Math.round((x + Number.EPSILON * Math.sign(x)) * 100) / 100;
 /* "1.200,50" -> 1200.5, "3.5" -> 3.5 */
+/* Razume tudi račune: 2,4+3,1  4*2,5  (3+2)x2  10:4 */
 const num = s => {
   if (typeof s === 'number') return isFinite(s) ? s : 0;
-  s = String(s ?? '').replace(/[\s€%]/g, '');
-  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '');
-  const n = parseFloat(s); return isFinite(n) ? Math.max(0, Math.min(n, 1e7)) : 0;
+  s = String(s ?? '').replace(/[\s€%]/g, '').replace(/[x×·]/gi, '*').replace(/[:÷]/g, '/').replace(/[−–]/g, '-');
+  let i = 0;
+  const one = t => { if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, ''); return parseFloat(t); };
+  const atom = () => { if (s[i] === '(') { i++; const v = sum(); if (s[i] === ')') i++; return v; } if (s[i] === '-') { i++; return -atom(); } const m = /^[\d.,]+/.exec(s.slice(i)); if (!m) return NaN; i += m[0].length; return one(m[0]); };
+  const mul = () => { let v = atom(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], w = atom(); if (isNaN(w)) break; v = o === '*' ? v * w : v / w; } return v; };
+  const sum = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], w = mul(); if (isNaN(w)) break; v = o === '+' ? v + w : v - w; } return v; };
+  const n = sum(); return isFinite(n) ? Math.max(0, Math.min(n, 1e7)) : 0;
 };
+const isExpr = s => /[\d)][\s]*[-+*x×:÷/−]/i.test(String(s));
 const group = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const money = n => { const [a, b] = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + group(a) + ',' + b; };
 const eur = n => money(n) + ' €';
@@ -18,11 +23,11 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number), t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 const fdate = iso => { const [y, m, d] = (iso || today()).split('-').map(Number); return `${d}. ${m}. ${y}`; };
 
-const WHOLE = new Set(['kos', 'vreča', 'par', 'os', 'sedež']);
+const WHOLE = new Set(['kos', 'vreča', 'par', 'os', 'sedež', ...WHOLE_EXTRA]);
 const newState = () => ({
   v: 1, trades: [], set: { name: '', addr: '', tax: '', iban: '', phone: '', email: '', web: '', logo: '', vat: true, urno: false, urna: 28, marza: 0, days: 15, pay: 'Plačilo v 8 dneh po izstavitvi računa.', note: 'Cena je informativna in temelji na ocenjenih merah. Končni obračun se izvede po dejansko opravljenih delih.', color: '#b93a14', tpl: 'moderen', prefix: 'P', detail: 'vse', hours: true },
   at: {}, dead: {}, uid: '',
-  cat: {}, own: {}, norm: {}, sets: [], clients: [], quotes: [], use: {}, last: {}, wip: null, backup: 0
+  cat: {}, own: {}, norm: {}, sets: [], clients: [], quotes: [], use: {}, last: {}, learn: {}, wip: null, backup: 0
 });
 /* Postavka z mojstrovimi popravki */
 function item(S, id) {
@@ -77,7 +82,7 @@ function build(S, jd, g) {
     if (o.p) q = Math.ceil(r2(q / o.p) - 1e-9) || 1;
     else if (WHOLE.has(it.u)) q = Math.ceil(r2(q));
     else q = it.t === 'm' ? Math.ceil(r2(q) * 10 - 1e-9) / 10 : r2(q);
-    if (q > 0) out.push(mkLine(S, id, q, g));
+    if (q > 0) { const l = mkLine(S, id, q, g); l.q0 = l.q; out.push(l); }
   }
   const km = num(jd.km); if (km && !out.some(l => l.item === 'km')) out.push(mkLine(S, 'km', km, g));
   return out;
@@ -111,6 +116,14 @@ function nextNo(S) {
   const m = S.quotes.reduce((a, q) => q.no.startsWith(pre) ? Math.max(a, parseInt(q.no.slice(pre.length)) || 0) : a, 0);
   return pre + String(m + 1).padStart(3, '0');
 }
+/* Dve ponudbi: q.lines/q.groups je vedno izbrana izvedba, druga čaka v q.alt. q.ai = 0 osnovna, 1 boljša */
+const swapAlt = q => { const o = { lines: q.lines, groups: q.groups }; q.lines = q.alt.lines; q.groups = q.alt.groups; q.alt = o; q.ai = q.ai ? 0 : 1; };
+const vname = (q, i) => (q.vn || ['Osnovna izvedba', 'Boljša izvedba'])[i];
+const variants = q => !q.alt ? [q] : [q, { ...q, ...q.alt, ai: q.ai ? 0 : 1 }].sort((a, b) => (a.ai || 0) - (b.ai || 0));
+/* Podpis velja samo za točno to vsebino */
+const signKey = q => JSON.stringify([q.no, q.vat, q.disc, q.client.name, q.lines.map(l => [l.n, l.u, l.q, l.p, l.d, l.dv || ''])]);
+const signed = (q, nalog) => { const s = q.signs?.[nalog ? 'n' : 'q']; return s && s.key === hashStr(signKey(q)) ? s : null; };
+const hashStr = t => { let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 /* Skupine za prikaz in PDF */
 function groups(q) {
   const out = []; for (const l of q.lines) { let g = out.find(x => x.id === (l.g || '')); if (!g) out.push(g = { id: l.g || '', name: (q.groups.find(x => x.id === l.g) || {}).name || 'Dodatne postavke', lines: [] }); g.lines.push(l); }

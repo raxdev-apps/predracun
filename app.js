@@ -3,7 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ic = (p, c = 'i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
   home: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', tag: '<path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/>', gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>', cam: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>', send: '<path d="M21 3 3 11l7 3 3 7z"/>', eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>', star: '<path d="m12 4 2.500 5 5.500.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.500-.800z"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>', user: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.500-4 3.500-6 7-6s6.500 2 7 6"/>'
+  back: '<path d="M15 5l-7 7 7 7"/>', cam: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', find: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>', send: '<path d="M21 3 3 11l7 3 3 7z"/>', eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>', star: '<path d="m12 4 2.500 5 5.500.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.500-.800z"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', mic: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM13 20h7"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/>', user: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.500-4 3.500-6 7-6s6.500 2 7 6"/>'
 };
 const HOSTED = !!(window.claude && window.claude.use);   // predogled v Claudu: brez deljenja in tiskanja
 let S = newState(), V = { v: 'home' }, PH = {}, DB = null, downloads = null, tradeF = '', find = '', stF = '';
@@ -18,7 +18,7 @@ const save = () => { clearTimeout(tm); tm = setTimeout(flush, 200); };
 addEventListener('visibilitychange', () => { if (document.hidden && tm) flush(); }); addEventListener('pagehide', () => { if (tm) flush(); });
 
 /* ---------- pomožno ---------- */
-let tt; function toast(m, lab, fn) { const t = $('#toast'); t.textContent = m; if (lab) { const b = document.createElement('button'); b.textContent = lab; b.onclick = () => { t.classList.remove('on'); fn(); }; t.append(b); } else t.append(' '); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), lab ? 6000 : 3200); }
+let tt; function toast(m, lab, fn) { const t = $('#toast'); t.textContent = m; if (lab) { const b = document.createElement('button'); b.textContent = lab; b.onclick = () => { t.classList.remove('on'); fn(); }; t.append(b); } else t.append(' '); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), lab ? (m.length > 45 ? 10000 : 6000) : 3200); }
 const Q = () => S.quotes.find(q => q.id === V.id);
 const JB = id => JOBS.find(j => j.id === id);
 const allItems = () => [...Object.keys(S.own), ...Object.keys(ITEMS)].map(i => item(S, i)).filter(x => x && !(S.cat[x.id] || {}).hide);
@@ -67,7 +67,7 @@ const views = {
   start() {
     nav(0); $('#bar').innerHTML = S.pick?.length ? `<div><span class="sum"><span>Izbrano: ${S.pick.length}</span></span><button class="go" data-a="startGo">Začni</button></div>` : '';
     $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj si po poklicu?</h1>${METER}<p>Izberi enega ali več. Dela, material in normativi so že pripravljeni.</p></div></div>`;
-    return `<div class="jobs pick">${Object.entries(TRADES).map(([k, [n, p]]) => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(p)}<b>${n}</b></button>`).join('')}</div>`;
+    return TGROUPS.map(([g, ks]) => `<section class="col" style="gap:10px"><h2>${g}</h2><div class="jobs pick">${ks.map(k => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(TRADES[k][1])}<b>${TRADES[k][0]}</b></button>`).join('')}</div></section>`).join('');
   },
   hello() {
     nav(0); $('#bar').innerHTML = `<div><button class="txt grow" data-a="helloGo">Preskoči</button><button class="go" data-a="helloGo">Nadaljuj</button></div>`;
@@ -80,12 +80,12 @@ const views = {
     const add = V.add && S.quotes.find(q => q.id === V.add);
     if (add) head('Dodaj delo na ' + add.no, 'backQ'); else { $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj boš delal?</h1>${METER}<p>Izberi delo, vpiši mere, slikaj. Ostalo je pripravljeno.</p></div></div>`; }
     if (add) nav(0);
-    return `<div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div>
+    return `${add ? '' : waitHtml()}<div class="find"><div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div><button class="go" data-a="voice" aria-label="Povej ali napiši delo">${ic(I.mic)}<span>Povej</span></button></div>
     <div class="chips" role="group" aria-label="Poklic"><button data-a="trade" data-k="" aria-pressed="${!tradeF}">Moja dela</button>${[...S.trades, ...Object.keys(TRADES).filter(k => !S.trades.includes(k))].map(k => `<button data-a="trade" data-k="${k}" aria-pressed="${tradeF === k}">${TRADES[k][0]}</button>`).join('')}</div>
     <div id="jobs">${jobsHtml()}</div>
     ${add ? '' : `<button class="sec" data-a="blank">${ic(I.plus)}Prazen predračun</button>
     ${S.quotes.length ? `<section class="col"><div class="row sp"><h2>Zadnji predračuni</h2><button class="txt" data-a="nav" data-v="list">Vsi</button></div><div class="list">${S.quotes.slice(0, 4).map(qRow).join('')}</div></section>` : `<div class="empty"><p>Tvoj prvi predračun bo tukaj.</p><button class="txt" data-a="demo">Poglej primer kopalnice</button></div>`}
-    ${S.set.name ? '' : `<div class="opom"><b>Dodaj podatke podjetja</b><p>Naziv, logotip in kontakt vpišeš enkrat, nato so na vsakem predračunu.</p><div><button class="sec" style="background:var(--card)" data-a="nav" data-v="set">Uredi podjetje</button></div></div>`}`}`;
+    ${!HOSTED && instP ? `<button class="sec" data-a="install">Namesti aplikacijo na telefon</button>` : ''}${S.set.name ? '' : `<div class="opom"><b>Dodaj podatke podjetja</b><p>Naziv, logotip in kontakt vpišeš enkrat, nato so na vsakem predračunu.</p><div><button class="sec" style="background:var(--card)" data-a="nav" data-v="set">Uredi podjetje</button></div></div>`}`}`;
   },
   job() {
     const j = JB(V.jd.job), jd = V.jd; nav(0); head(j.n, 'jobBack', '', 1);
@@ -110,30 +110,31 @@ const views = {
     const sug = [...new Map(q.groups.flatMap(g => g.jd ? JB(g.jd.job).r.map(([i, n]) => [i, { i, g: g.id, n: n || Object.entries(values(JB(g.jd.job), g.jd)).filter(([k]) => JB(g.jd.job).in.some(x => x.k === k && x.t === 'm')).map(x => x[1])[0] || 1 }]) : [])).values()].filter(x => item(S, x.i) && !q.lines.some(l => l.item === x.i)).slice(0, 6);
     setTimeout(barQ);
     const ln = l => `<button data-a="line" data-id="${l.id}"><span class="m"><b>${esc(l.n)}</b><span>${qty(l.q)} ${esc(l.u)} × ${eur(l.p)}${l.d ? ` · popust ${qty(l.d)} %` : ''}</span></span><span class="num">${money(lineNet(l))}</span></button>`;
-    return `<div class="two q"><div class="col">
+    return `${q.alt ? `<div class="seg var">${[0, 1].map(i => `<button data-a="variant" data-n="${i}" aria-pressed="${(q.ai || 0) === i}"><b>${'AB'[i]} ${esc(vname(q, i))}</b><span>${eur(totals(variants(q)[i]).all)}</span></button>`).join('')}</div>` : ''}<div class="two q"><div class="col">
     <section class="card cust"><h2>Za koga je?</h2>${F('name', 'Ime ali podjetje', 'list="stranke" autocomplete="off" enterkeyhint="next"')}<div class="g2">${F('phone', 'Telefon', 'type="tel" autocomplete="off"')}${F('email', 'E-pošta', 'type="email" autocomplete="off"')}</div>
     <details id="d-cust" ${V.cust || c.addr || c.tax ? 'open' : ''}><summary>Naslov in davčna številka</summary><div class="col">${F('addr', 'Naslov', 'autocomplete="off"')}${F('tax', 'Davčna številka (za podjetja)', 'autocomplete="off"')}</div></details></section>
-    <section class="card"><h2>DDV</h2><div class="seg">${(S.set.vat ? [['a', '9,5 %'], ['b', '22 %'], ['r', 'Obrnjena']] : [['n', 'Nisem zavezanec']]).map(([k, l]) => `<button data-a="vat" data-k="${k}" aria-pressed="${q.vat === k}">${l}</button>`).join('')}</div>
-    <p class="mut">${{ a: 'Nižja stopnja velja le za stanovanja, ki izpolnjujejo pogoje. Preveri pred pošiljanjem.', b: 'Splošna stopnja.', r: 'Gradbena dela za naročnika, ki je zavezanec za DDV (76.a člen).', n: 'DDV se ne obračuna. Status urediš pod Podjetje.' }[q.vat]}</p><div class="tot" id="tot"></div></section>
+    <section class="card" id="d-ddv"><h2>DDV</h2><div class="seg">${(S.set.vat ? [['a', '9,5 %'], ['b', '22 %'], ['r', 'Obrnjena']] : [['n', 'Nisem zavezanec']]).map(([k, l]) => `<button data-a="vat" data-k="${k}" aria-pressed="${q.vat === k}">${l}</button>`).join('')}</div>
+    <p class="mut">${{ a: 'Nižja stopnja velja za stanovanja in nekatera manjša popravila, če so izpolnjeni pogoji. Preveri pred pošiljanjem.', b: 'Splošna stopnja.', r: 'Gradbena dela za naročnika, ki je zavezanec za DDV (76.a člen).', n: 'DDV se ne obračuna. Status urediš pod Podjetje.' }[q.vat]}</p><div class="tot" id="tot"></div></section>
     <details class="card" id="d-more" ${V.more ? 'open' : ''}><summary>Popust, veljavnost, opomba in slike${q.photos.length ? ` (${q.photos.length})` : ''}</summary><div class="col"><div class="g2"><label class="f">Popust (%)<input id="q-disc" inputmode="decimal" value="${raw(q.disc)}" placeholder="0"></label><label class="f">Velja (dni)<input id="q-days" inputmode="numeric" value="${esc(q.days)}"></label></div><label class="f">Opomba<textarea id="q-note">${esc(q.note)}</textarea></label><label class="mera"><span class="lab">Pokaži stranki predvidene ure</span><input class="sw" type="checkbox" id="q-hours" ${q.hours ? 'checked' : ''}></label>${photosHtml(q.photos)}<div class="cam"><button class="sec" data-a="cam">${ic(I.cam)}Slikaj</button><button class="sec" data-a="gal">Iz galerije</button></div></div></details>
     </div><div class="col">
     ${gs.map(g => { const G = q.groups.find(x => x.id === g.id); return `<section class="list"><div class="lh row sp"><div class="grow"><h2>${esc(g.name)}</h2><span class="mut">${esc(measuresText(G)) || 'brez mer'}</span></div>${G?.jd ? `<button class="sec" data-a="remeasure" data-g="${g.id}">Popravi mere</button>` : ''}</div>${[['d', 'Delo'], ['m', 'Material']].map(([k, n]) => { const l = g.lines.filter(x => x.t === k); return l.length ? `<div class="sub"><span class="tag ${k}"></span>${n}<b>${eur(r2(l.reduce((a, x) => a + lineNet(x), 0)))}</b></div>${l.map(ln).join('')}` : ''; }).join('') || '<p class="mut" style="padding:14px 16px">Ni postavk.</p>'}</section>`; }).join('') || '<div class="empty">Predračun je še prazen. Dodaj postavko ali pripravljeno delo.</div>'}
     <div class="row"><button class="sec grow" data-a="addLine">${ic(I.plus)}Postavka</button><button class="sec grow" data-a="addJob">${ic(I.plus)}Še eno delo</button></div>
+    ${q.alt ? `<div class="row"><button class="txt" data-a="altName">Preimenuj izvedbi</button><button class="txt" data-a="altDel">Odstrani to izvedbo</button></div>` : q.lines.length ? '<button class="txt" data-a="altAdd">Ponudi še boljšo izvedbo</button>' : ''}
     ${sug.length ? `<div class="opom"><b>Si na kaj pozabil?</b><div class="chips">${sug.map(x => `<button data-a="sug" data-i="${x.i}" data-g="${x.g}" data-n="${x.n}">+ ${esc(item(S, x.i).n)}</button>`).join('')}</div></div>` : ''}
     </div></div>`;
   },
   view() {
     const q = Q(); if (!q) { V = { v: 'home' }; return views.home(); } nav(0); head('Tako ga vidi stranka', 'toQuote', '', 3);
     $('#bar').innerHTML = `<div>${HOSTED ? '<button class="go grow" style="flex:1" data-a="pdf">Shrani PDF</button>' : `<button class="sec" data-a="pdf">PDF</button><button class="sec" data-a="print">Natisni</button><button class="go" style="flex:1" data-a="send">${ic(I.send)}Pošlji</button>`}</div>`;
-    return `<div class="np col"><div class="seg"><button data-a="kind" data-k="" aria-pressed="${!V.nalog}">Predračun</button><button data-a="kind" data-k="1" aria-pressed="${!!V.nalog}">Delovni nalog</button></div>${V.nalog ? '' : `<div class="seg"><button data-a="detail" data-k="vse" aria-pressed="${q.detail !== 'skupaj'}">Vse postavke</button><button data-a="detail" data-k="skupaj" aria-pressed="${q.detail === 'skupaj'}">Samo skupne cene</button></div>`}${check(q).map(x => `<p class="warn">${x}</p>`).join('')}<details class="card" id="d-look" ${V.look ? 'open' : ''}><summary>Spremeni izgled</summary><div class="col">${tplHtml()}${colHtml()}</div></details>${HOSTED ? '<p class="mut">V tem predogledu PDF shraniš. Pošiljanje in tiskanje delujeta v nameščeni aplikaciji.</p>' : ''}</div>
+    setTimeout(() => $('#main .doc')?.classList.add('on'));
+    return `<div class="np col"><div class="seg"><button data-a="kind" data-k="" aria-pressed="${!V.nalog}">Predračun</button><button data-a="kind" data-k="1" aria-pressed="${!!V.nalog}">Delovni nalog</button></div>${V.nalog ? '' : `<div class="seg"><button data-a="detail" data-k="vse" aria-pressed="${q.detail !== 'skupaj'}">Vse postavke</button><button data-a="detail" data-k="skupaj" aria-pressed="${q.detail === 'skupaj'}">Samo skupne cene</button></div>`}${check(q).map(x => `<p class="warn">${x}</p>`).join('')}${signHtml(q)}<details class="card" id="d-look" ${V.look ? 'open' : ''}><summary>Spremeni izgled</summary><div class="col">${tplHtml()}${colHtml()}</div></details>${HOSTED ? '<p class="mut">V tem predogledu PDF shraniš. Pošiljanje in tiskanje delujeta v nameščeni aplikaciji.</p>' : ''}</div>
     <div class="doc">${layout(S, q, freeze(q), V.nalog).map((p, i) => `<div class="sheet">${toSvg(p, `${V.nalog ? 'Delovni nalog' : 'Predračun'} ${q.no}, stran ${i + 1}, skupaj ${eur(totals(q).all)}`)}</div>`).join('')}</div>`;
   },
   list() {
     nav(1); $('#bar').innerHTML = ''; head('Predračuni', '', acts());
-    const won = S.quotes.filter(q => q.status === 'sprejet').reduce((a, q) => a + totals(q).all, 0);
     return `<div class="srch">${ic(I.find)}<input id="findq" type="search" placeholder="Stranka, številka ali delo" aria-label="Poišči predračun" value="${esc(find)}"></div>
     <div class="chips">${['', 'osnutek', 'poslan', 'sprejet', 'zavrnjen'].map(k => `<button data-a="stf" data-k="${k}" aria-pressed="${stF === k}">${k ? k[0].toUpperCase() + k.slice(1) : 'Vsi'}${k ? ' ' + S.quotes.filter(q => q.status === k).length : ''}</button>`).join('')}</div>
-    ${won ? `<p>Vrednost sprejetih predračunov: <b>${eur(won)}</b></p>` : ''}<div id="ql">${listHtml()}</div>`;
+    ${statHtml()}<div id="ql">${listHtml()}</div>`;
   },
   cat() {
     nav(1); $('#bar').innerHTML = ''; head('Moj cenik', '', `<button data-a="ownNew" aria-label="Dodaj postavko">${ic(I.plus)}</button>`);
@@ -153,6 +154,7 @@ const views = {
     <div class="g2"><label class="f">Veljavnost (dni)<input id="s-days" data-s="days" inputmode="numeric" value="${esc(s.days)}"></label>${F('prefix', 'Predpona številke', 'maxlength="8"')}</div>${F('pay', 'Plačilni pogoji')}<label class="f">Opomba<textarea id="s-note" data-s="note">${esc(s.note)}</textarea></label></section>
     <section class="card"><h2>Videz aplikacije</h2><div class="seg">${[['auto', 'Samodejno'], ['light', 'Svetel'], ['dark', 'Temen']].map(([k, l]) => `<button data-a="themeSet" data-k="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div></section>
     <section class="card"><h2>Poklici</h2><div class="chips" style="flex-wrap:wrap">${Object.entries(TRADES).map(([k, [n]]) => `<button data-a="tradeT" data-k="${k}" aria-pressed="${S.trades.includes(k)}">${n}</button>`).join('')}</div></section>
+    <section class="card"><h2>Kje so podatki?</h2><p class="mut">Predračuni, podatki strank in fotografije so v tej napravi. Če se prijaviš z Google, se predračuni s podatki strank in podpisi shranijo tudi v tvoj RAXDEV račun (strežnik v EU). Fotografije se ne prenašajo. Glas pretvori v besedilo brskalnik, posnetka ne hranimo.</p></section>
     <section class="card"><h2>Varnostna kopija</h2><p class="mut">Za vsak primer lahko vse, tudi fotografije, shraniš v datoteko. ${S.backup ? 'Zadnja kopija: ' + fdate(S.backup) + '.' : 'Kopije še nisi naredil.'}</p><div class="row"><button class="sec" data-a="export">Shrani kopijo</button><button class="sec" data-a="import">Obnovi iz kopije</button></div></section>
     <a class="rax" href="https://raxdev-apps.github.io/" target="_blank" rel="noopener"><i>RX</i><span><b>Predračun v minuti je izdelek RAXDEV</b><span>Oglej si še druge aplikacije</span></span></a></div></div>`;
   }
@@ -204,6 +206,7 @@ function render() { $('#main').innerHTML = views[V.v](); if (['home', 'list', 'c
 function newQuote() { const q = { id: uid(), no: nextNo(S), date: today(), status: 'osnutek', client: { name: '', addr: '', email: '', phone: '', tax: '' }, groups: [], lines: [], vat: defVat(), disc: 0, days: num(S.set.days) || 15, note: S.set.note, photos: [], detail: S.set.detail, hours: S.set.hours !== false }; S.quotes.unshift(q); return q; }
 const photosNow = () => V.v === 'job' ? V.jd.photos : Q().photos;
 function openJob(id, add) { const j = JB(id), l = S.last[id] || {}; const jd = { job: id, rooms: j.room ? [{ d: '', s: '', v: j.room === 'tla' ? '' : '2,5', o: j.room === 'tla' ? '' : '2' }] : [], vals: { ...(l.vals || {}) }, mat: l.mat, km: '', photos: [], add }; S.wip = jd; save(); go('job', { jd }); }
+let instP = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instP = e; if (V.v === 'home') keep(); });
 function rememberClient(c) { if (!c.name.trim()) return; const k = norm(c.name.trim()), i = S.clients.findIndex(x => norm(x.name.trim()) === k); if (i >= 0) S.clients.splice(i, 1); S.clients.unshift({ ...c, name: c.name.trim() }); S.clients.length = Math.min(S.clients.length, 500); }
 const freeze = q => q.photos.map(p => ({ ...p, src: PH[p.id] }));
 const fname = (q, nalog) => `${nalog ? 'Delovni_nalog' : 'Predracun'}_${q.no}${q.client.name ? '_' + q.client.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').replace(/[^\w]+/g, '_').slice(0, 40) : ''}.pdf`.replace(/[^\w.\-]+/g, '_');
@@ -212,9 +215,10 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
 }
 const pdfNow = () => { const q = Q(); try { return makePdf(S, q, freeze(q), V.nalog); } catch (e) { console.error(e); toast('PDF ni uspel. Poskusi z manj fotografijami.'); return null; } };
-const sent = q => { if (q.status === 'osnutek' && !V.nalog) { q.status = 'poslan'; } rememberClient(q.client); save(); };
+const sent = q => { if (q.status === 'osnutek' && !V.nalog) { q.status = 'poslan'; } if (!V.nalog) { q.sentAt = today(); delete q.nudge; } rememberClient(q.client); save(); };
 
 const A = {
+  install: async () => { const p = instP; instP = null; if (p) { p.prompt(); await p.userChoice.catch(() => { }); keep(); } },
   close: closeSheet,
   nav: e => { find = ''; tradeF = ''; go(e.dataset.v); },
   pick: e => { S.pick ||= []; const k = e.dataset.k; S.pick = S.pick.includes(k) ? S.pick.filter(x => x !== k) : [...S.pick, k]; render(); },
@@ -238,12 +242,14 @@ const A = {
   step: e => { const k = e.dataset.k, v = values(JB(V.jd.job), V.jd)[k]; const n = Math.max(0, r2(v + +e.dataset.n)); V.jd.vals[k] = raw(n) || '0'; $('#i-' + k).value = raw(n) || '0'; save(); live(); },
   choice: e => { V.jd.vals[e.dataset.k] = +e.dataset.n; save(); keep(); },
   prepare: () => {
+    buzz(12);
     const jd = V.jd, j = JB(jd.job), keepVals = {}; for (const i of j.in) if ((i.t === 'b' || i.t === 'c') && jd.vals[i.k] !== undefined) keepVals[i.k] = jd.vals[i.k];
     S.last[j.id] = { vals: keepVals, mat: jd.mat }; S.wip = null;
     if (jd.edit) { const q = S.quotes.find(x => x.id === jd.edit.q), g = q.groups.find(x => x.id === jd.edit.g); g.jd = strip(jd); q.photos = jd.photos; rebuild(S, q, g); save(); go('quote', { id: q.id }); toast('Količine so posodobljene.'); return; }
     S.use[j.id] = (S.use[j.id] || 0) + 1;
     const q = S.quotes.find(x => x.id === jd.add) || newQuote(), g = { id: uid(), name: j.n, jd: strip(jd) };
-    if (j.t === 'avto' || j.t === 'cisto') if (q.vat === 'a' && !q.groups.length) q.vat = 'b';
+    if (VAT22.has(j.t) && q.vat === 'a' && !q.groups.length) q.vat = 'b';
+    if (jd.client && !q.client.name) q.client.name = jd.client;
     if (q.lines.some(l => l.item === 'zascita')) g.rm = ['zascita']; // skupni strošek le enkrat
     q.groups.push(g); q.lines.push(...build(S, jd, g.id).filter(l => !(g.rm || []).includes(l.item))); q.photos.push(...jd.photos); save(); go('quote', { id: q.id });
   },
@@ -256,8 +262,8 @@ const A = {
   line: e => lineSheet(Q().lines.find(l => l.id === e.dataset.id)),
   vat: e => { Q().vat = e.dataset.k; save(); keep(); },
   qMore: () => { const q = Q(); sheet(`<div><h2>${esc(q.no)}</h2><div><h3 style="margin-bottom:8px">Stanje</h3><div class="seg">${['osnutek', 'poslan', 'sprejet', 'zavrnjen'].map(k => `<button data-a="status" data-k="${k}" aria-pressed="${q.status === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div><div class="g2"><label class="f">Številka<input id="q-no" value="${esc(q.no)}"></label><label class="f">Datum<input id="q-date" type="date" value="${q.date}"></label></div><div class="list"><button data-a="dup"><span class="m"><b>Podvoji predračun</b><span>Iste postavke za novo stranko</span></span></button><button data-a="mkSet"><span class="m"><b>Shrani kot moj komplet</b><span>Naslednjič ga dodaš z enim dotikom</span></span></button><button data-a="delQ"><span class="m"><b class="warn">Izbriši predračun</b></span></button></div><button class="go" data-a="close">Končano</button></div>`); },
-  status: e => { Q().status = e.dataset.k; save(); $('#dlg').querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b === e)); },
-  dup: async () => { const o = Q(), q = newQuote(), n = JSON.parse(JSON.stringify(o)); Object.assign(q, { groups: n.groups, lines: n.lines, vat: o.vat, disc: o.disc, note: o.note, detail: o.detail, hours: o.hours, days: o.days }); const m = {}; q.groups.forEach(g => { const i = uid(); m[g.id] = i; g.id = i; }); q.lines.forEach(l => { l.id = uid(); l.g = m[l.g] || ''; }); closeSheet(); save(); go('quote', { id: q.id }); toast('Predračun je podvojen. Vpiši stranko.'); },
+  status: e => { const q = Q(); q.status = e.dataset.k; if (q.status === 'poslan' && !q.sentAt) q.sentAt = today(); save(); $('#dlg').querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b === e)); },
+  dup: async () => { const o = Q(), q = newQuote(), n = JSON.parse(JSON.stringify(o)); if (n.alt) Object.assign(q, { alt: n.alt, ai: n.ai, vn: n.vn }); Object.assign(q, { groups: n.groups, lines: n.lines, vat: o.vat, disc: o.disc, note: o.note, detail: o.detail, hours: o.hours, days: o.days }); const m = {}; q.groups.forEach(g => { const i = uid(); m[g.id] = i; g.id = i; }); q.lines.forEach(l => { l.id = uid(); l.g = m[l.g] || ''; }); closeSheet(); save(); go('quote', { id: q.id }); toast('Predračun je podvojen. Vpiši stranko.'); },
   mkSet: () => { const q = Q(); sheet(`<form id="fset"><h2>Shrani kot komplet</h2><label class="f">Ime kompleta<input id="set-n" value="${esc(q.groups[0]?.name || '')}" required maxlength="60"></label><button class="go">Shrani</button></form>`); $('#fset').onsubmit = e => { e.preventDefault(); const n = $('#set-n').value.trim(); if (!n) return; S.sets.unshift({ id: uid(), n, lines: q.lines.map(({ id, g, ...l }) => ({ ...l })) }); save(); closeSheet(); toast('Komplet je na začetnem zaslonu.'); }; },
   useSet: e => { const s = S.sets.find(x => x.id === e.dataset.id), q = S.quotes.find(x => x.id === V.add) || newQuote(), g = { id: uid(), name: s.n }; q.groups.push(g); q.lines.push(...s.lines.map(l => ({ ...l, id: uid(), g: g.id }))); save(); go('quote', { id: q.id }); },
   setDel: e => { const i = S.sets.findIndex(x => x.id === e.dataset.id), [s] = S.sets.splice(i, 1); save(); keep(); toast('Komplet je izbrisan.', 'Razveljavi', () => { S.sets.splice(i, 0, s); save(); keep(); }); },
@@ -289,7 +295,7 @@ const A = {
     $('#ph-ok').onclick = () => { p.cap = $('#ph-cap').value.trim(); p.hide = !$('#ph-in').checked; save(); closeSheet(); keep(); }; $('#ph-del').onclick = () => { const l = photosNow(), i = l.indexOf(p); l.splice(i, 1); save(); closeSheet(); keep(); toast('Fotografija je odstranjena.', 'Razveljavi', () => { l.splice(i, 0, p); save(); keep(); }); }; },
   export: async () => { await flush(); const ph = {}; for (const p of [...S.quotes.flatMap(q => q.photos), ...(S.wip?.photos || [])]) { const d = PH[p.id] || await get('ph:' + p.id).catch(() => null); if (d) ph[p.id] = d; } if (await saveFile(new Blob([JSON.stringify({ app: 'predracun-v-minuti', state: S, photos: ph })], { type: 'application/json' }), `Predracuni_kopija_${today()}.json`)) { S.backup = today(); save(); keep(); toast('Varnostna kopija je shranjena.'); } }
 };
-const strip = ({ photos, edit, add, ...jd }) => JSON.parse(JSON.stringify(jd));
+const strip = ({ photos, edit, add, client, ...jd }) => JSON.parse(JSON.stringify(jd));
 const keep = () => { const y = scrollY; render(); scrollTo(0, y); };
 function addList(f) { const l = allItems().filter(x => f ? match(x.n, f) : S.own[x.id] || [...(tradeOf[x.id] || [])].some(t => S.trades.includes(t))).slice(0, 60); $('#ll').innerHTML = l.length ? `<div class="list">${l.map(x => `<button data-a="addThis" data-id="${x.id}"><span class="tag ${x.t}"></span><span class="m"><b>${esc(x.n)}</b><span>${eur(x.p)} na ${esc(x.u)}</span></span></button>`).join('')}</div>` : '<div class="empty">Ni v ceniku. Vpiši svojo postavko.</div>'; }
 const UNITS = ['kos', 'h', 'm²', 'm', 'm³', 'kpl', 'kg', 'l', 'vreča', 'km', 'par', 'os', 'sedež'];
@@ -305,12 +311,12 @@ function lineSheet(l, isNew) {
   const sum = () => $('#l-s').textContent = eur(lineNet({ q: num($('#l-q').value), p: num($('#l-p').value), d: Math.min(100, num($('#l-d').value)) })); sum(); segPick($('#l-t'));
   ['l-q', 'l-p', 'l-d'].forEach(i => { const e = $('#' + i); e.oninput = sum; e.onfocus = () => e.select(); });
   $('#fl').onsubmit = e => {
-    e.preventDefault(); const n = $('#l-n').value.trim(); if (!n) return; const p = r2(num($('#l-p').value)), was = l.u;
+    e.preventDefault(); const n = $('#l-n').value.trim(); if (!n) return; const p = r2(num($('#l-p').value)), was = l.u, before = { p: l.p, q: l.q, u: l.u };
     Object.assign(l, { n, q: r2(num($('#l-q').value)), p, d: Math.min(100, num($('#l-d').value)), u: $('#l-u').value, dv: $('#l-v').value || undefined, t: segVal($('#l-t')), ed: 1 }); if (l.u === 'h' && l.t === 'd') l.h = 1; else if (was === 'h' && l.u !== 'h') l.h = 0; if (l.t === 'm') l.h = 0;
     if ($('#l-mem').checked) { const base = l.item && item(S, l.item); if (!l.item) { l.item = 'own' + uid(); S.own[l.item] = { n, u: l.u, p, t: l.t, h: l.h }; } else if (S.set.urno && l.u === 'h' && base.u !== 'h') S.set.urna = p; else { const np = l.t === 'm' && num(S.set.marza) ? r2(p / (1 + num(S.set.marza) / 100)) : p; if (S.own[l.item]) S.own[l.item].p = np; else (S.cat[l.item] ||= {}).p = np; } }
-    if (isNew) q.lines.push(l); save(); closeSheet(); keep();
+    const mem = $('#l-mem').checked; if (isNew) q.lines.push(l); save(); closeSheet(); keep(); if (!isNew && !mem) learnLine(q, l, before);
   };
-  if (!isNew) $('#l-del').onclick = () => { const i = q.lines.indexOf(l); q.lines.splice(i, 1); const g = q.groups.find(x => x.id === l.g); if (g && l.item && !l.man) (g.rm ||= []).push(l.item); save(); closeSheet(); keep(); toast('Postavka je odstranjena.', 'Razveljavi', () => { q.lines.splice(i, 0, l); if (g?.rm) g.rm = g.rm.filter(x => x !== l.item); save(); keep(); }); };
+  if (!isNew) $('#l-del').onclick = () => { const i = q.lines.indexOf(l); q.lines.splice(i, 1); const g = q.groups.find(x => x.id === l.g); if (g && l.item && !l.man) (g.rm ||= []).push(l.item); save(); closeSheet(); keep(); if (g?.jd && l.item && !l.man && learn('x|' + g.jd.job + '|' + l.item, 1, `»${l.n}« si odstranil že večkrat. Naj ga pri tem delu ne dodajam več?`, () => { ((S.norm[g.jd.job] ||= {})[l.item] ||= {}).off = true; })) return; toast('Postavka je odstranjena.', 'Razveljavi', () => { q.lines.splice(i, 0, l); if (g?.rm) g.rm = g.rm.filter(x => x !== l.item); save(); keep(); }); };
 }
 function itemSheet(x) {
   const own = !x.id || S.own[x.id], b = ITEMS[x.id];
@@ -319,6 +325,79 @@ function itemSheet(x) {
   $('#fi').onsubmit = e => { e.preventDefault(); const n = $('#i-n').value.trim(), p = r2(num($('#i-p').value)); if (!n) return; if (own) { const t = segVal($('#l-t')); S.own[x.id || 'own' + uid()] = { n, u: $('#i-u').value, p, t, h: t === 'd' ? num($('#i-h').value) : 0 }; } else S.cat[x.id] = { n: n === b[0] ? undefined : n, p }; save(); closeSheet(); keep(); toast('Cenik je posodobljen.'); };
   if (x.id) $('#i-x').onclick = () => { delete (own ? S.own : S.cat)[x.id]; save(); closeSheet(); keep(); };
 }
+
+/* ---------- učenje: ob drugem enakem popravku predlaga, da si ga zapomni ---------- */
+function learn(key, val, text, apply) {
+  const r = S.learn[key], same = r && Math.abs(r.v - val) <= Math.abs(val) * .08 + 1e-9; S.learn[key] = same ? { v: val, n: r.n + 1 } : { v: val, n: 1 }; save();
+  if (S.learn[key].n < 2) return false; delete S.learn[key]; toast(text, 'Zapomni si', () => { apply(); save(); keep(); toast('Zapomnjeno za naslednje predračune.'); }); return true;
+}
+function learnLine(q, l, b) {
+  if (!l.item || l.u !== b.u) return; const g = q.groups.find(x => x.id === l.g), by = S.set.urno && l.u === 'h' && l.item !== 'ura';
+  if (l.p !== b.p && l.p > 0) { const net = l.t === 'm' && num(S.set.marza) ? r2(l.p / (1 + num(S.set.marza) / 100)) : l.p; learn(by ? 'urna' : 'p|' + l.item, l.p, by ? `Urno postavko si že večkrat popravil na ${eur(l.p)}.` : `»${l.n}«: ceno si že večkrat popravil na ${eur(l.p)}.`, () => { if (by) S.set.urna = l.p; else if (S.own[l.item]) S.own[l.item].p = net; else (S.cat[l.item] ||= {}).p = net; }); return; }
+  if (l.q !== b.q && l.q > 0 && l.q0 > 0 && !l.man && g?.jd) { const row = JB(g.jd.job).l.find(x => x[0] === l.item), k = l.q / l.q0; if (!row || Math.abs(k - 1) < .03) return; const c = S.norm[g.jd.job]?.[l.item]?.k ?? row[2] ?? 1, nk = Math.round(c * k * 1000) / 1000; learn('q|' + g.jd.job + '|' + l.item, nk, `»${l.n}«: vsakič popraviš količino. Naj jo prihodnjič računam po tvoje (${k > 1 ? '+' : '−'}${Math.round(Math.abs(k - 1) * 100)} %)?`, () => { ((S.norm[g.jd.job] ||= {})[l.item] ||= {}).k = nk; }); }
+}
+
+/* ---------- opomniki: poslani predračuni brez odgovora po petih dneh ---------- */
+const waiting = () => S.quotes.filter(q => q.status === 'poslan' && addDays(q.sentAt || q.date, 5) <= today() && (!q.nudge || addDays(q.nudge, 5) <= today())).slice(0, 3);
+const daysAgo = d => Math.round((new Date(today() + 'T12:00') - new Date(d + 'T12:00')) / 864e5);
+const waitHtml = () => { const w = waiting(); return w.length ? `<section class="opom"><b>Čakajo na odgovor</b>${w.map(q => `<div class="wait"><button class="m" data-a="open" data-id="${q.id}"><b>${esc(q.client.name || q.no)}</b><span>${eur(totals(q).all)} · poslano pred ${daysAgo(q.sentAt || q.date)} dnevi</span></button><button class="go" data-a="nudge" data-id="${q.id}">Opomni</button></div>`).join('')}</section>` : ''; };
+const telNo = t => { let d = String(t || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) return d.slice(1); if (d.startsWith('00')) return d.slice(2); return d.startsWith('0') ? '386' + d.slice(1) : d; };
+const statHtml = () => { if (!S.quotes.length) return ''; const m = today().slice(0, 7), a = S.quotes.filter(q => q.date.startsWith(m)), ok = a.filter(q => q.status === 'sprejet'), done = S.quotes.filter(q => ['sprejet', 'zavrnjen'].includes(q.status)), s = l => l.reduce((x, q) => x + totals(q).all, 0); return `<div class="stats"><div><b>${a.length}</b><span>predračunov ta mesec</span></div><div><b>${group(String(Math.round(s(ok))))} €</b><span>sprejeto ta mesec</span></div><div><b>${done.length ? Math.round(done.filter(q => q.status === 'sprejet').length / done.length * 100) + ' %' : '–'}</b><span>uspešnost</span></div></div>`; };
+
+/* ---------- podpis ---------- */
+const signHtml = q => { const k = V.nalog ? 'n' : 'q', s = signed(q, V.nalog), old = q.signs?.[k] && !s; return s ? `<div class="opom row sp"><span><b>Podpisano</b><br>${esc(s.name)}, ${esc(s.at)}</span><button class="txt" data-a="signDel">Odstrani</button></div>` : `${old ? '<p class="warn">Predračun je bil po podpisu spremenjen, zato stari podpis ni več na njem.</p>' : ''}<button class="sec big-b" data-a="sign">${ic(I.pen)}${V.nalog ? 'Stranka potrdi opravljeno delo' : 'Stranka podpiše zdaj'}</button>`; };
+function signSheet() {
+  const q = Q(), nal = V.nalog; let pick = q.ai || 0, ink = false, last = null;
+  sheet(`<div><h2>${nal ? 'Potrditev opravljenega dela' : 'Potrditev naročila'}</h2>${q.alt && !nal ? `<div class="seg" id="sg-v">${[0, 1].map(i => `<button type="button" data-k="${i}" aria-pressed="${i === pick}">${'AB'[i]} ${esc(vname(q, i))}<br>${eur(totals(variants(q)[i]).all)}</button>`).join('')}</div>` : `<p>${esc(q.no)}${nal ? '' : ' · <b>' + eur(totals(q).all) + '</b>'}</p>`}<label class="f">Ime in priimek<input id="sg-n" value="${esc(q.client.name)}" autocomplete="off"></label><div class="pad"><canvas id="sg-c" aria-label="Prostor za podpis"></canvas><span>Podpis s prstom</span></div><p class="mut">Podpis je potrditev na predračunu, ne kvalificiran elektronski podpis.</p><div class="row"><button class="txt" id="sg-x">Počisti</button><button class="sec" data-a="close">Prekliči</button><button class="go grow" id="sg-ok" disabled>Potrjujem</button></div></div>`);
+  const c = $('#sg-c'), x = c.getContext('2d'), b = c.getBoundingClientRect(), dp = 2; c.width = b.width * dp; c.height = b.height * dp; x.scale(dp, dp); x.lineWidth = 2.6; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#1a2a5e'; const box = [1e9, 1e9, 0, 0];
+  const P = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, mark = p => { box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]); };
+  c.onpointerdown = e => { last = P(e); mark(last); try { c.setPointerCapture(e.pointerId); } catch { } }; c.onpointermove = e => { if (!last) return; for (const v of (e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e])) { const p = P(v); x.beginPath(); x.moveTo(...last); x.lineTo(...p); x.stroke(); mark(p); last = p; } if (box[2] - box[0] + box[3] - box[1] > 40) { ink = true; $('#sg-ok').disabled = false; c.parentElement.classList.add('has'); } }; c.onpointerup = c.onpointercancel = () => { last = null; };
+  $('#sg-x').onclick = () => { x.clearRect(0, 0, b.width, b.height); ink = false; box[0] = box[1] = 1e9; box[2] = box[3] = 0; $('#sg-ok').disabled = true; c.parentElement.classList.remove('has'); };
+  if ($('#sg-v')) $('#sg-v').onclick = e => { const t = e.target.closest('button'); if (!t) return; pick = +t.dataset.k; $('#sg-v').querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === t)); };
+  $('#sg-ok').onclick = () => {
+    const n = $('#sg-n').value.trim(); if (!n) { $('#sg-n').focus(); return; } if (!ink) return; const x0 = Math.max(0, box[0] - 5), y0 = Math.max(0, box[1] - 5), w = Math.min(b.width, box[2] + 5) - x0, h = Math.min(b.height, box[3] + 5) - y0, o = document.createElement('canvas'), k = Math.min(1, 340 / w); o.width = w * k; o.height = h * k; o.getContext('2d').drawImage(c, x0 * dp, y0 * dp, w * dp, h * dp, 0, 0, o.width, o.height);
+    if (!q.client.name) q.client.name = n; if (q.alt && !nal && pick !== (q.ai || 0)) swapAlt(q); const d = new Date(); (q.signs ||= {})[nal ? 'n' : 'q'] = { src: o.toDataURL('image/png'), name: n, at: `${fdate(today())} ob ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`, key: hashStr(signKey(q)) }; if (!nal) q.status = 'sprejet'; rememberClient(q.client); save(); closeSheet(); render(); buzz(30); toast(nal ? 'Delo je potrjeno.' : 'Podpisano. Predračun je sprejet.');
+  };
+}
+const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
+
+/* ---------- glas ---------- */
+let rec = null;
+function voiceSheet() {
+  const SR = !HOSTED && (window.SpeechRecognition || window.webkitSpeechRecognition); let res = null;
+  sheet(`<div><h2>Povej, kaj delaš</h2><div class="say"><textarea id="vo-t" placeholder="Kopalnica 2,4 krat 2, brez ploščic, stranka Ana Novak" aria-label="Opis dela"></textarea>${SR ? `<button class="go" id="vo-m" aria-label="Začni poslušati">${ic(I.mic)}</button>` : ''}</div><p class="mut" id="vo-s">${SR ? 'Tapni mikrofon in govori. Prepoznava govora potrebuje internet.' : 'Napiši ali uporabi mikrofon na tipkovnici telefona.'}</p><div id="vo-r"></div><div class="row"><button class="sec" data-a="close">Zapri</button><button class="go grow" id="vo-go" disabled>Odpri obrazec</button></div></div>`);
+  const T = $('#vo-t'), show = () => { res = T.value.trim() ? parseSpeech(S, T.value) : null; const ok = res?.jobs.length; $('#vo-go').disabled = !ok; $('#vo-r').innerHTML = !res ? '' : ok ? `<div class="opom"><b>${esc(res.jobs[0].n)}</b>${res.hit.length ? `<ul>${res.hit.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : '<span>Mere vpišeš v naslednjem koraku.</span>'}${res.jobs[1] ? `<div class="chips">${res.jobs.slice(1).map(j => `<button data-j="${j.id}">Raje ${esc(j.n.toLowerCase())}</button>`).join('')}</div>` : ''}</div>` : '<p class="warn">Dela nisem prepoznal. Začni z vrsto dela, na primer »beljenje sobe«.</p>'; };
+  T.oninput = show; const open = jd => { const add = V.add; closeSheet(); openJob(jd.job, add); const n = V.jd; for (const r in jd.rooms) n.rooms[r] = jd.rooms[r]; Object.assign(n.vals, jd.vals); if (jd.km) n.km = jd.km; if (jd.mat === false) n.mat = false; if (res.client) n.client = res.client; save(); render(); };
+  $('#vo-go').onclick = () => res?.jd && open(res.jd); $('#vo-r').onclick = e => { const j = e.target.closest('[data-j]'); if (j) open({ job: j.dataset.j, rooms: JB(j.dataset.j).room ? res.jd.rooms : [], vals: {}, km: res.jd.km }); };
+  if (SR) $('#vo-m').onclick = () => { if (rec) { rec.stop(); return; } const base = T.value.trim(); rec = new SR(); rec.lang = 'sl-SI'; rec.interimResults = true; rec.continuous = false; const say = m => { const e = $('#vo-s'); if (e) e.textContent = m; }, on = v => $('#vo-m')?.classList.toggle('rec', v); rec.onresult = e => { if (!$('#vo-t')) return; T.value = (base ? base + ', ' : '') + [...e.results].map(r => r[0].transcript).join(' '); show(); }; rec.onerror = e => say(e.error === 'not-allowed' ? 'Dovoli uporabo mikrofona v nastavitvah brskalnika ali napiši.' : e.error === 'no-speech' ? 'Nisem slišal. Poskusi še enkrat.' : 'Prepoznava govora tu ne deluje. Uporabi mikrofon na tipkovnici.'); rec.onend = () => { rec = null; on(false); }; try { rec.start(); on(true); say('Poslušam …'); } catch { rec = null; say('Prepoznava govora tu ne deluje. Uporabi mikrofon na tipkovnici.'); } };
+  $('#dlg').addEventListener('close', () => { try { rec?.abort(); } catch { } rec = null; }, { once: true }); if (!SR) T.focus();
+}
+
+Object.assign(A, {
+  voice: voiceSheet, sign: () => { if (!Q().lines.length) return; signSheet(); }, signDel: () => { const q = Q(), k = V.nalog ? 'n' : 'q', s = q.signs[k], st = q.status; delete q.signs[k]; if (!V.nalog && st === 'sprejet') q.status = q.sentAt ? 'poslan' : 'osnutek'; save(); keep(); toast('Podpis je odstranjen.', 'Razveljavi', () => { q.signs[k] = s; q.status = st; save(); keep(); }); },
+  altAdd: () => { const q = Q(), m = {}, c = JSON.parse(JSON.stringify({ lines: q.lines, groups: q.groups })); c.groups.forEach(g => { const i = uid(); m[g.id] = i; g.id = i; }); c.lines.forEach(l => { l.id = uid(); l.g = m[l.g] || ''; }); q.ai = 0; q.alt = c; swapAlt(q); save(); render(); scrollTo(0, 0); toast('To je kopija za boljšo izvedbo. Popravi postavke in cene.'); },
+  variant: e => { const q = Q(); if ((q.ai || 0) !== +e.dataset.n) { swapAlt(q); save(); keep(); } },
+  altDel: () => { const q = Q(), old = { lines: q.lines, groups: q.groups, alt: q.alt, ai: q.ai }; q.lines = q.alt.lines; q.groups = q.alt.groups; delete q.alt; q.ai = 0; save(); keep(); toast('Izvedba je odstranjena.', 'Razveljavi', () => { Object.assign(q, old); save(); keep(); }); },
+  altName: () => { const q = Q(); sheet(`<form id="fv"><h2>Imeni izvedb</h2><label class="f">A<input id="vn0" maxlength="40" value="${esc(vname(q, 0))}"></label><label class="f">B<input id="vn1" maxlength="40" value="${esc(vname(q, 1))}"></label><button class="go">Shrani</button></form>`); $('#fv').onsubmit = e => { e.preventDefault(); q.vn = [0, 1].map(i => $('#vn' + i).value.trim() || ['Osnovna izvedba', 'Boljša izvedba'][i]); save(); closeSheet(); keep(); }; },
+  nudge: e => {
+    const q = S.quotes.find(x => x.id === e.dataset.id), c = q.client, d = q.sentAt || q.date, end = addDays(q.date, num(q.days));
+    sheet(`<div><h2>Opomni: ${esc(c.name || q.no)}</h2><label class="f">Sporočilo<textarea id="nu-t" style="min-height:170px">${esc(`Pozdravljeni,\n\n${fdate(d)} sem vam poslal predračun ${q.no} v znesku ${eur(totals(q).all)}. Zanima me, ali ste se že odločili oziroma imate kakšno vprašanje.${end >= today() ? ` Predračun velja do ${fdate(end)}.` : ''}\n\nLep pozdrav${S.set.name ? '\n' + S.set.name : ''}${S.set.phone ? '\n' + S.set.phone : ''}`)}</textarea></label><div class="g2">${c.phone ? '<a class="go" id="nu-w" target="_blank" rel="noopener">WhatsApp</a><a class="sec" id="nu-s">SMS</a>' : ''}${c.email ? '<a class="sec" id="nu-e">E-pošta</a>' : ''}<button class="sec" id="nu-c">Kopiraj</button></div>${c.phone ? `<a class="txt" href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}">Pokliči ${esc(c.phone)}</a>` : ''}<h3>Ali je že odgovoril?</h3><div class="g2"><button class="sec" id="nu-y">Sprejel</button><button class="sec" id="nu-n">Zavrnil</button></div><button class="txt" id="nu-l">Spomni me čez pet dni</button></div>`);
+    const T = $('#nu-t'), up = () => { const t = encodeURIComponent(T.value); if ($('#nu-w')) { $('#nu-w').href = `https://wa.me/${telNo(c.phone)}?text=${t}`; $('#nu-s').href = `sms:+${telNo(c.phone)}?&body=${t}`; } if ($('#nu-e')) $('#nu-e').href = `mailto:${encodeURIComponent(c.email).replace('%40', '@')}?subject=${encodeURIComponent('Predračun ' + q.no)}&body=${t}`; }; up(); T.oninput = up;
+    const done = (st, m) => { if (st) q.status = st; else q.nudge = today(); save(); closeSheet(); keep(); toast(m); };
+    for (const i of ['nu-w', 'nu-s', 'nu-e']) if ($('#' + i)) $('#' + i).onclick = () => setTimeout(() => done('', 'Sporočilo je pripravljeno. Pošlješ ga sam.'), 300);
+    $('#nu-c').onclick = async () => { try { await navigator.clipboard.writeText(T.value); done('', 'Kopirano.'); } catch { T.select(); } }; $('#nu-y').onclick = () => done('sprejet', 'Odlično, predračun je sprejet.'); $('#nu-n').onclick = () => done('zavrnjen', 'Označeno kot zavrnjeno.'); $('#nu-l').onclick = () => done('', 'Prav, spomnim te čez pet dni.');
+  }
+});
+
+/* ---------- vrstica za računanje nad tipkovnico ---------- */
+const ops = document.createElement('div'); ops.id = 'ops'; ops.hidden = true; ops.innerHTML = ['+', '−', '×', ':', '(', ')'].map(c => `<button type="button" tabindex="-1" data-op="${c}">${c}</button>`).join('') + '<output></output><button type="button" tabindex="-1" class="nx" data-op="next">Naprej</button>'; document.body.append(ops);
+let opE = null; const opsPos = () => { const v = window.visualViewport; if (!ops.hidden && v) ops.style.bottom = Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'; }, opsVal = () => { ops.querySelector('output').textContent = opE && isExpr(opE.value) ? '= ' + qty(num(opE.value)) : ''; };
+window.visualViewport?.addEventListener('resize', opsPos); window.visualViewport?.addEventListener('scroll', opsPos);
+document.addEventListener('focusin', e => { const ok = e.target.matches('main input[inputmode=decimal]') && matchMedia('(pointer:coarse)').matches; opE = ok ? e.target : null; ops.hidden = !ok; document.body.classList.toggle('typing', ok); if (ok) { opsPos(); opsVal(); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches?.('main input[inputmode=decimal]')) { ops.hidden = true; opE = null; document.body.classList.remove('typing'); } }, 60));
+document.addEventListener('input', e => { if (e.target === opE) opsVal(); });
+ops.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('button'); if (!b || !opE) return; const c = b.dataset.op; if (c === 'next') { const l = [...document.querySelectorAll('main input[inputmode=decimal]')], n = l[l.indexOf(opE) + 1]; n ? n.focus() : opE.blur(); n?.scrollIntoView({ block: 'center' }); return; } const a = opE.selectionStart ?? opE.value.length, z = opE.selectionEnd ?? a, all = a === 0 && z === opE.value.length && z > 0, p = all ? z : a; opE.value = opE.value.slice(0, p) + c + opE.value.slice(all ? z : z); opE.setSelectionRange(p + 1, p + 1); opE.dispatchEvent(new Event('input', { bubbles: true })); });
+
 
 /* ---------- dogodki ---------- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b); else if (e.target === $('#dlg')) closeSheet(); });
@@ -337,6 +416,7 @@ document.addEventListener('input', e => {
 document.addEventListener('toggle', e => { const k = { 'd-more': 'more', 'd-cust': 'cust', 'd-look': 'look' }[e.target.id]; if (k) V[k] = e.target.open; }, true);
 document.addEventListener('focusin', e => { if (V.v === 'job' && e.target.matches('main input[inputmode]')) e.target.select(); });
 document.addEventListener('focusout', () => setTimeout(live));
+document.addEventListener('focusout', e => { if (e.target.matches?.('input[inputmode=decimal]') && isExpr(e.target.value)) { e.target.value = raw(num(e.target.value)); e.target.dispatchEvent(new Event('input', { bubbles: true })); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && V.v === 'job' && e.target.matches('main input[inputmode]')) { const l = [...document.querySelectorAll('main input[inputmode]')], n = l[l.indexOf(e.target) + 1]; e.preventDefault(); n ? n.focus() : e.target.blur(); } });
 async function takePhotos(files) { const l = photosNow(); for (const f of [...files]) { if (l.length >= 12) { toast('Največ 12 fotografij na predračun.'); break; } try { const d = await shrink(f), id = uid(); PH[id] = d; await put('ph:' + id, d).catch(() => toast('Fotografije ni bilo mogoče trajno shraniti.')); l.push({ id, cap: '' }); } catch { toast('Te slike ni mogoče odpreti. Uporabi JPG ali PNG.'); } } save(); keep(); }
 for (const i of ['f-cam', 'f-gal']) $('#' + i).onchange = async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await takePhotos(f); };
@@ -354,6 +434,7 @@ const fix = s => {
   o.trades = (o.trades || []).filter(k => TRADES[k]); o.quotes = (o.quotes || []).filter(q => OKID.test(q?.id) && Array.isArray(q.lines) && Array.isArray(q.groups));
   for (const q of o.quotes) { q.photos = (q.photos || []).filter(p => OKID.test(p.id)); q.no = String(q.no); if (!['osnutek', 'poslan', 'sprejet', 'zavrnjen'].includes(q.status)) q.status = 'osnutek'; if (!/^\d{4}-\d\d-\d\d$/.test(q.date)) q.date = today(); if (!(q.vat in VAT)) q.vat = 'b'; q.lines = q.lines.filter(l => OKID.test(l.id)); q.groups = q.groups.filter(g => OKID.test(g.id)); for (const g of q.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; for (const l of q.lines) { l.q = +l.q || 0; l.p = +l.p || 0; l.t = l.t === 'm' ? 'm' : 'd'; if (!OKID.test(l.g)) l.g = ''; } }
   for (const [k, x] of Object.entries(o.own = { ...o.own })) if (!OKID.test(k) || !x) delete o.own[k]; o.sets = (o.sets || []).filter(x => OKID.test(x.id)); o.clients = (o.clients || []).filter(c => c?.name);
+  for (const q of o.quotes) { if (q.alt && !(Array.isArray(q.alt.lines) && Array.isArray(q.alt.groups))) delete q.alt; if (q.alt) { q.ai = q.ai ? 1 : 0; q.alt.lines = q.alt.lines.filter(l => OKID.test(l.id)); q.alt.groups = q.alt.groups.filter(g => OKID.test(g.id)); for (const g of q.alt.groups) if (g.jd && !JB(g.jd.job)) delete g.jd; for (const l of q.alt.lines) { l.q = +l.q || 0; l.p = +l.p || 0; l.t = l.t === 'm' ? 'm' : 'd'; if (!OKID.test(l.g)) l.g = ''; } } for (const k in q.signs || {}) if (!IMG.test(q.signs[k]?.src || '')) delete q.signs[k]; }
   const old = Date.now() - 180 * 864e5; for (const k in o.dead) if (!(o.dead[k] > old)) delete o.dead[k]; return o;
 };
 

@@ -1,4 +1,4 @@
-# Predračun v minuti (RAXDEV) 2.0.0
+# Predračun v minuti (RAXDEV) 2.1.0
 
 1. Vsebino te mape naloži v repozitorij, `raxdev-apps/predracun` (naslov bo raxdev-apps.github.io/predracun/).
 2. Settings > Pages > Deploy from a branch > main / root.
@@ -7,6 +7,8 @@
 Ob vsaki spremembi datotek povečaj številko različice v prvi vrstici `sw.js`, sicer telefoni ostanejo na stari različici.
 
 - `data.js`: poklici, postavke, vzorčne cene, dela in normativi
+- `data2.js`: dodatnih devet poklicev in skupine poklicev
+- `govor.js`: razume opis dela, npr. »kopalnica 2,4 krat 2, brez ploščic«
 - `jedro.js`: izračuni, DDV, zaokroževanje
 - `meri.js`: merjenje na sliki
 - `dokument.js`: predloge predračuna (predogled, tisk in PDF iz iste postavitve)

@@ -59,8 +59,8 @@ function layout(S, q, photos, nalog) {
   const head = () => { if (tpl === 'moderen') Rr(L, y - 4.8, R - L, 7.4, col, 1.2); const k = tpl === 'moderen' ? '#ffffff' : tpl === 'klasik' ? col : mut, o = { b: 1, c: k }; T('Opis', L + 2, y, 8.5, o); if (!only) { T('Količina', X.q, y, 8.5, { ...o, a: 'r' }); T('Enota', X.u, y, 8.5, o); } if (!nalog) { if (!only) T('Cena (€)', X.p, y, 8.5, { ...o, a: 'r' }); T('Znesek (€)', R - 2, y, 8.5, { ...o, a: 'r' }); } if (tpl !== 'moderen') Ln(L, y + 2.4, R, y + 2.4, tpl === 'klasik' ? col : '#bdb3a8', tpl === 'klasik' ? .6 : .3); y += 8; };
   const page = () => { pg = []; pages.push(pg); T(`${title} ${q.no}`, L, 14, 8.5, { c: mut }); T(name, R, 14, 8.5, { c: mut, a: 'r' }); y = 26; };
   const need = (h, tab) => { if (y + h > 279) { page(); if (tab) head(); } };
-  head();
-  for (const g of groups(q)) {
+  const sg = signed(q, nalog), vs = nalog || sg ? [q] : variants(q), two = vs.length > 1;
+  const body = q => { for (const g of groups(q)) {
     const G = q.groups.find(x => x.id === g.id), ms = measuresText(G);
     if (only) { const nl = wrap(g.name, 10, 1, tW), ml = ms ? wrap(ms, 8.5, 0, tW) : []; need(nl.length * 4.8 + ml.length * 4.2 + 4, 1); T(money(g.sum), R - 2, y, 10, { b: 1, a: 'r' }); nl.forEach(l => { T(l, L + 2, y, 10, { b: 1 }); y += 4.8; }); ml.forEach(l => { T(l, L + 2, y, 8.5, { c: mut }); y += 4.2; }); Ln(L, y - 1.4, R, y - 1.4); y += 4.4; continue; }
     const ml = ms ? wrap(ms, 8.5, 0, 150) : []; need(20 + ml.length * 4, 1);
@@ -77,15 +77,25 @@ function layout(S, q, photos, nalog) {
       y += 1.2;
     }
     y += 2.4;
-  }
+  } };
   // seštevek in pogoji drug ob drugem
-  const cond = nalog ? [[`Predviden čas: ${qty(t.h)} ur`, 1], [q.note]] : [['Predračun ni račun.', 1], [vatNote(q)], [q.hours && t.h ? `Predviden obseg dela: približno ${qty(Math.ceil(t.h))} delovnih ur.` : ''], [s.pay], [q.note]];
-  const cw = nalog ? R - L : 84, cL = cond.filter(x => x[0]).flatMap(([x, b]) => [...wrap(x, 8.5, b, cw).map(l => [l, b]), null]);
-  const rows = nalog ? [] : [...(t.disc ? [['Skupaj postavke', eur(t.gross)], [`Popust ${qty(q.disc)} %`, '-' + eur(t.disc)]] : []), ...(q.vat === 'n' ? [] : [[q.vat === 'r' ? 'Skupaj' : 'Osnova brez DDV', eur(t.net)]]), ...(/[ab]/.test(q.vat) ? t.rates.map(r => [`DDV ${qty(r.k)} %` + (t.rates.length > 1 ? ` od ${eur(r.b)}` : ''), eur(r.t)]) : [])];
-  need(Math.max(rows.length * 5.4 + 20, Math.min(90, cL.reduce((a, l) => a + (l ? 4 : 1.8), 0))) + 19); y += 3; const yt = y; let ya = y;
-  for (const l of cL) { if (l) T(l[0], L, ya, 8.5, { b: l[1], c: l[1] ? ink : mut }); ya += l ? 4 : 1.8; if (ya > 268) { page(); ya = y; } }
-  if (!nalog && ya >= yt) { let yb = yt; rows.forEach(([a, b]) => { T(a, 116, yb, 9.5, { c: mut }); T(b, R - 2, yb, 9.5, { a: 'r' }); yb += 5.4; }); if (tpl === 'cist') { Ln(114, yb - 1.5, R, yb - 1.5, col, .5); T('Za plačilo', 116, yb + 5.5, 12, { b: 1 }); T(eur(t.all), R - 2, yb + 5.5, 15, { b: 1, a: 'r', c: col }); } else { Rr(112, yb - 2, R - 112, 12.5, col, 2.5); T('Za plačilo', 117, yb + 5.8, 11, { b: 1, c: '#ffffff' }); T(eur(t.all), R - 4, yb + 6.1, 15, { b: 1, a: 'r', c: '#ffffff' }); } ya = Math.max(ya, yb + 14); }
-  y = ya; need(17); y += 12; Ln(L, y, L + 64, y, '#9c8f82', .25); Ln(R - 64, y, R, y, '#9c8f82', .25); T(nalog ? 'Izvajalec' : 'Pripravil', L, y + 4, 8, { c: mut }); T(nalog ? 'Stranka potrjuje opravljeno delo' : 'Stranka potrjuje naročilo', R - 64, y + 4, 8, { c: mut });
+  const cond = nalog ? [[`Predviden čas: ${qty(t.h)} ur`, 1], [q.note]] : [['Predračun ni račun.', 1], [two ? 'Ponudba vsebuje dve izvedbi. Stranka izbere eno.' : ''], [vatNote(q)], [!two && q.hours && t.h ? `Predviden obseg dela: približno ${qty(Math.ceil(t.h))} delovnih ur.` : ''], [s.pay], [q.note]];
+  const cw = nalog || two ? R - L : 84, cL = cond.filter(x => x[0]).flatMap(([x, b]) => [...wrap(x, 8.5, b, cw).map(l => [l, b]), null]);
+  const rowsOf = t => [...(t.disc ? [['Skupaj postavke', eur(t.gross)], [`Popust ${qty(q.disc)} %`, '-' + eur(t.disc)]] : []), ...(q.vat === 'n' ? [] : [[q.vat === 'r' ? 'Skupaj' : 'Osnova brez DDV', eur(t.net)]]), ...(/[ab]/.test(q.vat) ? t.rates.map(r => [`DDV ${qty(r.k)} %` + (t.rates.length > 1 ? ` od ${eur(r.b)}` : ''), eur(r.t)]) : [])];
+  const rows = nalog ? [] : rowsOf(t);
+  const box = (yb, t, rows, lab) => { rows.forEach(([a, b]) => { T(a, 116, yb, 9.5, { c: mut }); T(b, R - 2, yb, 9.5, { a: 'r' }); yb += 5.4; }); if (tpl === 'cist') { Ln(114, yb - 1.5, R, yb - 1.5, col, .5); T(lab, 116, yb + 5.5, 12, { b: 1 }); T(eur(t.all), R - 2, yb + 5.5, 15, { b: 1, a: 'r', c: col }); } else { Rr(112, yb - 2, R - 112, 12.5, col, 2.5); T(lab, 117, yb + 5.8, 11, { b: 1, c: '#ffffff' }); T(eur(t.all), R - 4, yb + 6.1, 15, { b: 1, a: 'r', c: '#ffffff' }); } return yb + 14; };
+  const cH = cL.reduce((a, l) => a + (l ? 4 : 1.8), 0);
+  if (two) {
+    vs.forEach((v, i) => { const tt = totals(v), rr = rowsOf(tt); need(44); T(`${'AB'[i]}  ${vname(q, i)}`, L, y, 14, { b: 1, c: col }); y += 8.5; head(); body(v); need(rr.length * 5.4 + 16); y += 2; y = box(y, tt, rr, 'Skupaj ' + 'AB'[i]) + 5; });
+    need(Math.min(90, cH) + 19); y += 1; for (const l of cL) { if (l) T(l[0], L, y, 8.5, { b: l[1], c: l[1] ? ink : mut }); y += l ? 4 : 1.8; if (y > 268) page(); } var ya = y;
+  } else {
+    head(); body(q);
+    need(Math.max(rows.length * 5.4 + 20, Math.min(90, cH)) + 19); y += 3; let yt = y, moved = false; var ya = y;
+    if (!nalog) var yb = box(yt, t, rows, 'Za plačilo');
+    for (const l of cL) { if (l) T(l[0], L, ya, 8.5, { b: l[1], c: l[1] ? ink : mut }); ya += l ? 4 : 1.8; if (ya > 268) { page(); ya = y; moved = true; } }
+    if (!nalog && !moved) ya = Math.max(ya, yb);
+  }
+  y = ya; need(sg ? 27 : 17); y += sg ? 22 : 12; if (sg) { const d = fit(sg.src, 58, 20); if (d) pg.push({ k: 'i', src: sg.src, x: R - 62, y: y - d[1] + 1.5, w: d[0], h: d[1] }); T(`${sg.name}, ${sg.at}`, R - 64, y + 8, 8, { b: 1 }); } Ln(L, y, L + 64, y, '#9c8f82', .25); Ln(R - 64, y, R, y, '#9c8f82', .25); T(nalog ? 'Izvajalec' : 'Pripravil', L, y + 4, 8, { c: mut }); T(nalog ? 'Stranka potrjuje opravljeno delo' : 'Stranka potrjuje naročilo', R - 64, y + 4, 8, { c: mut });
   // fotografije
   photos.filter(p => p.src && !p.hide && imgDim(p.src)).forEach((p, i) => { if (i % 4 === 0) { page(); T('Fotografije', L, 25, 14, { b: 1, c: col }); } const [w, h] = fit(p.src, 86, 104), x = L + (i % 2) * 92, yy = 32 + (i % 4 > 1 ? 118 : 0); pg.push({ k: 'i', src: p.src, x, y: yy, w, h }); if (p.cap) wrap(p.cap, 8.5, 0, 86).slice(0, 2).forEach((l, n) => T(l, x, yy + h + 4.6 + n * 4, 8.5, { c: mut })); });
   pages.forEach((p, i) => { pg = p; Ln(L, 283, R, 283); T([s.name, s.phone, s.email].filter(Boolean).join('  ·  ').slice(0, 95), L, 288, 7.5, { c: mut }); T(`Stran ${i + 1} od ${pages.length}`, R, 288, 7.5, { a: 'r', c: mut }); });

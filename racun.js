@@ -1,7 +1,7 @@
 /* Google račun: skupna knjižnica RAXDEV Cloud (/assets/rx-cloud/rx-cloud.js), tabela app_saves.
    Podatki dveh naprav se ZDRUŽIJO (novejša sprememba zmaga), zato izbira »katero stanje obdržim« ni potrebna.
    V oblak gredo logotip, podjetje, cenik, stranke in predračuni. Fotografije ostanejo v napravi. */
-const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last'], CK = 'pvm_state';
+const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last', 'learn'], CK = 'pvm_state';
 let snapJ = {}, chain = Promise.resolve();
 const qJson = ({ upd, ...r }) => JSON.stringify(r);
 function prime(S) { snapJ = {}; for (const k of SEC) snapJ[k] = JSON.stringify(S[k]); for (const q of S.quotes) snapJ['q' + q.id] = qJson(q); }
@@ -17,7 +17,7 @@ function merge(a, b, first) {
   for (const k of SEC) if ((b.at[k] || 0) > (a.at[k] || 0)) { o[k] = b[k]; o.at[k] = b.at[k]; }
   if (first) {
     const has = b.set.name || b.set.logo, w = has ? b.set : a.set, l = has ? a.set : b.set; o.set = { ...w }; for (const k in l) if (o.set[k] === '' || o.set[k] === undefined) o.set[k] = l[k]; o.at.set = Math.max(a.at.set || 0, b.at.set || 0) + 1;
-    o.trades = [...new Set([...b.trades, ...a.trades])]; o.sets = [...b.sets, ...a.sets.filter(x => !b.sets.some(y => y.id === x.id))]; for (const k of ['cat', 'own', 'norm', 'last', 'use']) o[k] = { ...a[k], ...b[k] };
+    o.trades = [...new Set([...b.trades, ...a.trades])]; o.sets = [...b.sets, ...a.sets.filter(x => !b.sets.some(y => y.id === x.id))]; for (const k of ['cat', 'own', 'norm', 'last', 'use', 'learn']) o[k] = { ...a[k], ...b[k] };
   }
   const m = new Map(a.quotes.map(q => [q.id, q])); for (const q of b.quotes) { const x = m.get(q.id); if (!x || (q.upd || 0) > (x.upd || 0)) m.set(q.id, q); }
   o.quotes = [...m.values()].filter(q => !(o.dead[q.id] >= (q.upd || 0))).sort((x, y) => y.date.localeCompare(x.date) || y.no.localeCompare(x.no, 'sl', { numeric: true }));
