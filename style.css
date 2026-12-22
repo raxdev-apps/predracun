@@ -48,7 +48,7 @@ main{max-width:1080px;margin:auto;padding:20px 16px;display:grid;gap:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px;align-content:start}
 .mut{color:var(--mut);font-size:14px}
 /* izbor dela */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
 .chips button{flex:none;border:1.5px solid var(--line);background:var(--card);font-weight:600;border-radius:99px}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:10px}
@@ -196,3 +196,8 @@ body.off #top::before{content:"Brez interneta · vse se shranjuje v napravo";dis
 /* vrstica predračuna z gumbom za kopijo */
 .list>div.li.qr{padding:0;gap:0}.qr .op{flex:1;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 6px 10px 16px;border-radius:0;min-height:62px}.qr .op:hover{background:var(--soft)}.qr .cp{width:52px;padding:0;display:grid;place-items:center;color:var(--act);align-self:stretch;border-radius:0}.qr .cp:hover{background:var(--soft)}
 .wait .sec{min-height:46px}
+
+/* vodeni primer */
+.said{font-size:19px;line-height:1.5;min-height:4.5em}.tnum{min-width:62px;text-align:center;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+#tw{background:var(--soft)}#tw.on .wave{animation:ear 1.6s ease-out infinite}#th li:last-child{animation:in .2s ease-out}
+.inst>svg.i{width:46px;height:46px;padding:10px;border-radius:13px;background:var(--act);color:var(--onact)}.inst>svg.i:last-child{width:24px;height:24px;padding:0;background:none;color:var(--act)}

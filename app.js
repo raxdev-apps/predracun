@@ -97,7 +97,7 @@ const views = {
   start() {
     nav(0); $('#bar').innerHTML = S.pick?.length ? `<div><span class="sum"><span>Izbrano: ${S.pick.length}</span></span><button class="go" data-a="startGo">Začni</button></div>` : '';
     $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj si po poklicu?</h1>${ART[skinOf()]}<p>Izberi enega ali več. Dela, material in normativi so že pripravljeni.</p></div></div>`;
-    return `<section class="col" style="gap:10px"><h2>Izberi podobo</h2>${skinHtml()}</section>` + TGROUPS.map(([g, ks]) => `<section class="col" style="gap:10px"><h2>${g}</h2><div class="jobs pick">${ks.map(k => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(TRADES[k][1])}<b>${TRADES[k][0]}</b></button>`).join('')}</div></section>`).join('') + `<p class="mut legal">Z uporabo sprejemaš ${LEGAL[0]}. Kako ravnamo s podatki tvojih strank, piše v ${LEGAL[1]}.</p>`;
+    return helpBtn() + `<section class="col" style="gap:10px"><h2>Izberi podobo</h2>${skinHtml()}</section>` + TGROUPS.map(([g, ks]) => `<section class="col" style="gap:10px"><h2>${g}</h2><div class="jobs pick">${ks.map(k => `<button data-a="pick" data-k="${k}" aria-pressed="${!!S.pick?.includes(k)}">${ic(TRADES[k][1])}<b>${TRADES[k][0]}</b></button>`).join('')}</div></section>`).join('') + `<p class="mut legal">Z uporabo sprejemaš ${LEGAL[0]}. Kako ravnamo s podatki tvojih strank, piše v ${LEGAL[1]}.</p>`;
   },
   prep() {
     const st = V.step ||= 1, n = PREP.length, s = S.set, F = (k, l, x = '') => `<label class="f">${l}<input id="s-${k}" data-s="${k}" value="${esc(s[k])}" ${x}></label>`; nav(0);
@@ -117,12 +117,12 @@ const views = {
     const add = V.add && S.quotes.find(q => q.id === V.add);
     if (add) head('Dodaj delo na ' + add.no, 'backQ'); else { $('#top').className = 'big'; $('#top').innerHTML = `<div class="wrap"><div class="t"><div class="row sp">${brand()}${acts()}</div><h1>Kaj boš delal?</h1>${ART[skinOf()]}<p>Izberi delo, vpiši mere, slikaj. Ostalo je pripravljeno.</p></div></div>`; }
     if (add) nav(0);
-    return `${add ? '' : prepCard() + queueHtml() + waitHtml() + (S.quotes.length ? '' : instHtml())}<div class="find"><div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div><button class="go" data-a="voice" aria-label="${canHear() ? 'Povej delo' : 'Napiši delo'}">${ic(canHear() || !SRec ? I.mic : I.pen)}<span>${canHear() || !SRec ? 'Povej' : 'Napiši'}</span></button></div>
+    return `${add ? '' : (S.set.tour || S.quotes.length ? '' : helpBtn()) + prepCard() + queueHtml() + waitHtml() + (S.quotes.length ? '' : instHtml())}<div class="find"><div class="srch">${ic(I.find)}<input id="find" type="search" placeholder="Poišči delo" aria-label="Poišči delo" value="${esc(find)}"></div><button class="go" data-a="voice" aria-label="${canHear() ? 'Povej delo' : 'Napiši delo'}">${ic(canHear() || !SRec ? I.mic : I.pen)}<span>${canHear() || !SRec ? 'Povej' : 'Napiši'}</span></button></div>
     <div class="chips" role="group" aria-label="Poklic"><button data-a="trade" data-k="" aria-pressed="${!tradeF}">Moja dela</button>${[...S.trades, ...Object.keys(TRADES).filter(k => !S.trades.includes(k))].map(k => `<button data-a="trade" data-k="${k}" aria-pressed="${tradeF === k}">${TRADES[k][0]}</button>`).join('')}</div>
     <div id="jobs">${jobsHtml()}</div>
     ${add ? '' : `<button class="sec" data-a="blank">${ic(I.plus)}Prazen predračun</button>
-    ${S.quotes.length ? `<section class="col"><div class="row sp"><h2>Zadnji predračuni</h2><button class="txt" data-a="nav" data-v="list">Vsi</button></div><div class="list">${S.quotes.slice(0, 4).map(qRow).join('')}</div></section>` : `<div class="empty"><p>Tvoj prvi predračun bo tukaj.</p><button class="txt" data-a="demo">Poglej primer kopalnice</button></div>`}
-    ${S.quotes.length ? instHtml() : ''}`}`;
+    ${S.quotes.length ? `<section class="col"><div class="row sp"><h2>Zadnji predračuni</h2><button class="txt" data-a="nav" data-v="list">Vsi</button></div><div class="list">${S.quotes.slice(0, 4).map(qRow).join('')}</div></section>` : `<div class="empty"><p>Tvoj prvi predračun bo tukaj.</p></div>`}
+    ${S.quotes.length ? instHtml() : ''}<button class="txt" data-a="help">Navodila in primer</button>`}`;
   },
   job() {
     const j = JB(V.jd.job), jd = V.jd; nav(0); head(j.n, 'jobBack', '', 1);
@@ -190,6 +190,7 @@ const views = {
     <label class="mera"><span class="lab">Delo obračunam po urah<small>Izklopljeno: po m², metrih in kosih</small></span><input class="sw" type="checkbox" id="s-urno" ${s.urno ? 'checked' : ''}></label>
     <div class="g2"><label class="f">Moja urna postavka (€)<input id="s-urna" data-s="urna" inputmode="decimal" value="${raw(num(s.urna))}"></label><label class="f">Pribitek na material (%)<input id="s-marza" data-s="marza" inputmode="decimal" value="${raw(num(s.marza))}" placeholder="0"></label></div>
     <div class="g2"><label class="f">Veljavnost (dni)<input id="s-days" data-s="days" inputmode="numeric" value="${esc(s.days)}"></label>${F('prefix', 'Predpona številke', 'maxlength="8"')}</div>${F('pay', 'Plačilni pogoji')}<label class="f">Opomba<textarea id="s-note" data-s="note">${esc(s.note)}</textarea></label></section>
+    <section class="card"><h2>Navodila</h2><p class="mut">Primer v eni minuti in kratki odgovori.</p><button class="sec" data-a="help">Odpri navodila</button></section>
     <section class="card"><h2>Priprava v 5 minutah</h2><p class="mut">Cene, urna postavka in najpogostejša dela na enem mestu.</p><button class="sec" data-a="prepAll">Odpri pripravo</button></section>
     <section class="card"><h2>Podoba aplikacije</h2>${skinHtml()}<div class="seg">${[['auto', 'Samodejno'], ['light', 'Svetel'], ['dark', 'Temen']].map(([k, l]) => `<button data-a="themeSet" data-k="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div></section>
     <section class="card"><h2>Poklici</h2><div class="chips" style="flex-wrap:wrap">${Object.entries(TRADES).map(([k, [n]]) => `<button data-a="tradeT" data-k="${k}" aria-pressed="${S.trades.includes(k)}">${n}</button>`).join('')}</div></section>
@@ -491,7 +492,6 @@ function understand() {
   const t = totals({ lines, vat: defVat(), disc: D.disc || 0 }); $('#bar').innerHTML = `<div><span class="sum"><b>${eur(t.net)}</b><span>${lines.length ? `${lines.length} postavk · ${qty(t.h)} h` : 'brez DDV'}</span></span><button class="go" data-a="liDone" ${lines.length ? '' : 'disabled'}>${ic(I.doc)}Pripravi PDF</button></div>`;
   if (D.end && lines.length) { clearTimeout(understand.t); understand.t = setTimeout(() => V.v === 'listen' && A.liDone(), 700); }
 }
-const SAY = { keramika: 'Kopalnica 2,4 krat 2, višina 2,5, odstranim stare ploščice. Dodaj nišo. Stranka Ana Novak.', slikar: 'Beljenje sobe 5 krat 4 z glajenjem. Dodaj 2 uri popravil. Stranka Ana Novak.', elektro: 'Nova inštalacija, 8 vtičnic, 2 stikali, 3 svetlobni izpusti. Stranka Ana Novak.', voda: 'Zamenjava bojlerja, 15 kilometrov. Stranka Ana Novak.', knauf: 'Spuščeni strop 5 krat 4, 8 vgradnih luči, z izolacijo.', klima: 'Montaža klime, dve napravi, dolžina inštalacije 6 metrov.', parket: 'Laminat 45 kvadratov, letve 30 metrov, odstranim staro oblogo.', kolo: 'Veliki servis koles, 3 kolesa, brez zavornih ploščic.', vrt: 'Živa meja, dolžina 25 metrov, višina 1,8, z odvozom.' };
 const sayEx = () => { const k = S.trades.find(x => SAY[x]); if (k) return SAY[k]; const j = JOBS.find(x => S.trades.includes(x.t)) || JOBS[0], m = j.in.find(x => x.t === 'm' || x.t === 'n'); return `${j.n}${m ? `, ${m.l.toLowerCase()} ${m.t === 'm' ? 20 : 4}` : ''}. Stranka Ana Novak.`; };
 views.listen = () => {
   const li = V.li, ear = canHear(); nav(0); head('Povej delo', 'liBack', '', 1); base = li.text || ''; heard = ''; setTimeout(() => { if (V.v !== 'listen') return; understand(); micOn(want && !!rec); if (V.auto) { V.auto = 0; hearStart(); } });
@@ -506,6 +506,7 @@ function dictated(d, li) {
   if (d.disc) q.disc = d.disc; if (d.days) q.days = d.days; if (d.vat && S.set.vat) q.vat = d.vat; if (d.note) q.note = d.note + (q.note ? '\n' + q.note : ''); q.photos.push(...li.photos); q.said = (q.said ? q.said + '\n' : '') + li.text; return q;
 }
 
+Object.assign(views, TOUR_V); Object.assign(A, TOUR_A);
 Object.assign(A, {
   voice: () => { const li = { listen: 1, text: '', photos: [], add: V.add || '' }; V = { v: 'listen', li, auto: canHear() }; render(); scrollTo(0, 0); },
   liMic: () => { want ? hearStop('Ustavljeno. Tapni za nadaljevanje.') : hearStart(); }, liJob: e => { (V.li.pick ||= {})[e.dataset.i] = e.dataset.id; keepText(); understand(); },
@@ -580,7 +581,7 @@ const fix = s => {
 };
 
 /* ---------- račun ---------- */
-const afterSync = () => { if (V.v === 'start' && S.trades.length) V = { v: 'home' }; if (V.id && !Q()) V = { v: 'home' }; if (V.v !== 'job' && V.v !== 'listen' && V.v !== 'prep' && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); };
+const afterSync = () => { if (V.v === 'start' && S.trades.length) V = { v: 'home' }; if (V.id && !Q()) V = { v: 'home' }; if (V.v !== 'job' && V.v !== 'listen' && V.v !== 'prep' && V.v !== 'tour' && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); };
 const cloud = {
   /* prijavljen uporabnik: prvič prevzame podatke naprave, ob drugem računu se podatki zamenjajo in ne pomešajo */
   async user(id) {
@@ -605,6 +606,6 @@ const cloud = {
   if (gone) setTimeout(() => toast('Račun je izbrisan. Predračuni so še v tej napravi.', 'Izbriši tudi te', () => ask('Izbrišem vse v tej napravi?', 'Izbrisani bodo vsi predračuni, stranke in fotografije. Tega ni mogoče razveljaviti.', 'Izbriši', async () => { await tx('readwrite', o => o.clear()); location.reload(); })), 900);
   if (!HOSTED) startCloud(cloud);
   if (!HOSTED && 'serviceWorker' in navigator && location.protocol === 'https:') { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => had ? toast('Na voljo je nova različica.', 'Osveži', async () => { await flush(); location.reload(); }) : (toast('Aplikacija zdaj deluje tudi brez interneta.'), offState())); navigator.serviceWorker.register('sw.js').catch(() => { }); }
-  picsReady.then(() => { if (['cat', 'quote', 'view', 'set', 'prep'].includes(V.v) && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); });
-  net(); badge(); const go1 = new URLSearchParams(location.search).get('odpri'); if (go1 && S.trades.length && V.v === 'home') { history.replaceState(null, '', location.pathname); if (go1 === 'povej') A.voice(); if (go1 === 'seznam') go('list'); }
+  picsReady.then(() => { if (['cat', 'quote', 'view', 'set', 'prep', 'tour'].includes(V.v) && !$('#dlg').open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) keep(); });
+  net(); badge(); const go1 = new URLSearchParams(location.search).get('odpri'); if (go1 === 'primer' && ['home', 'start'].includes(V.v)) { history.replaceState(null, '', location.pathname); A.tour(); } else if (go1 && S.trades.length && V.v === 'home') { history.replaceState(null, '', location.pathname); if (go1 === 'povej') A.voice(); if (go1 === 'seznam') go('list'); }
 })();
