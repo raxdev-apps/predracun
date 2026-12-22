@@ -9,7 +9,7 @@
 <meta name="tdm-policy" content="https://raxdev-apps.github.io/pravice.html">
 <meta name="copyright" content="© 2026 RAXDEV. Vse pravice pridržane.">
 <meta name="theme-color" content="#ffc42e">
-<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__inst=e;window.dispatchEvent(new Event("pvm-install"))});try{window.__t0=document.documentElement.dataset.theme||"";window.__t1=localStorage.getItem("pvm_theme");if(window.__t1)document.documentElement.dataset.theme=window.__t1}catch(e){}</script>
+<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__inst=e;window.dispatchEvent(new Event("pvm-install"))});try{window.__t0=document.documentElement.dataset.theme||"";window.__t1=localStorage.getItem("pvm_theme");if(window.__t1)document.documentElement.dataset.theme=window.__t1;window.__skin=localStorage.getItem("pvm_skin");if(window.__skin)document.documentElement.dataset.skin=window.__skin}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.ico" sizes="32x32">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -34,6 +34,7 @@
 <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="f-gal" accept="image/*" multiple hidden>
 <input type="file" id="f-logo" accept="image/*" hidden>
+<input type="file" id="f-pic" accept="image/*" hidden>
 <input type="file" id="f-json" accept=".json,application/json" hidden>
 <datalist id="stranke"></datalist>
 <script src="data.js"></script>
@@ -41,6 +42,7 @@
 <script src="lib/jspdf.umd.min.js" defer></script>
 <script src="lib/pdf-font.js" defer></script>
 <script src="jedro.js" defer></script>
+<script src="slike.js" defer></script>
 <script src="dokument.js" defer></script>
 <script src="govor.js" defer></script>
 <script src="meri.js" defer></script>

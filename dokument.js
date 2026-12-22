@@ -24,7 +24,9 @@ const dims = new Map(); function imgDim(src) { const k = src.length + src.slice(
 /* Mere dela v vrstici pod naslovom, npr. »Tla 4,8 m² · Stene 20 m²« */
 function measuresText(g) { if (!g?.jd) return ''; const j = JOBS.find(x => x.id === g.jd.job), v = values(j, g.jd); return j.in.filter(i => (i.t === 'm' || i.t === 'n' && ['kos', 'm', 'kW', 'cm'].includes(i.u)) && v[i.k] > 0).slice(0, 5).map(i => `${i.l} ${qty(v[i.k])} ${i.u}`).join('  ·  '); }
 
-function layout(S, q, photos, nalog) {
+/* Če se predračun s stisnjenimi vrsticami konča stran prej, uporabi stisnjene (da seštevek ne ostane sam na novi strani) */
+function layout(S, q, photos, nalog) { const a = layoutAt(S, q, photos, nalog, 0); if (a.length < 2 || S.set.pics === false) return a; const b = layoutAt(S, q, photos, nalog, 1); return b.length < a.length ? b : a; }
+function layoutAt(S, q, photos, nalog, tight) {
   const s = S.set, L = 16, R = 194, col = readable(/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#b93a14'), tpl = TPL[s.tpl] ? s.tpl : 'moderen', ink = '#1f1a16', mut = '#655a50', hair = '#e4ddd4', tint = mixc(col, '#ffffff', .92);
   const pages = [[]]; let pg = pages[0], y = 0;
   const T = (v, x, yy, z = 9, o = {}) => { if (v) pg.push({ k: 't', v: String(v), x, y: yy, z, b: o.b, c: o.c || ink, a: o.a }); };
@@ -32,18 +34,19 @@ function layout(S, q, photos, nalog) {
   const fit = (src, mw, mh) => { const d = src && imgDim(src); if (!d) return null; const k = Math.min(mw / d[0], mh / d[1]); return [d[0] * k, d[1] * k]; };
   const title = nalog ? 'Delovni nalog' : 'Predračun', t = totals(q), c = q.client, name = s.name || 'Naziv tvojega podjetja';
   const info = [s.addr, s.tax && 'Davčna št.: ' + s.tax, s.iban && 'TRR: ' + s.iban, s.phone, s.email, s.web].filter(Boolean);
-  const lg = fit(s.logo, 56, 22);
+  const lg = fit(s.logo, tpl === 'moderen' ? 70 : 60, tpl === 'moderen' ? 27 : 24), lite = lg && s.logoL;
   // glava
   if (tpl === 'moderen') {
-    Rr(0, 0, 210, 42, col); const w = '#ffffff';
-    if (lg) { Rr(L, 9, lg[0] + 8, 24, w, 2.5); pg.push({ k: 'i', src: s.logo, x: L + 4, y: 9 + (24 - lg[1]) / 2, w: lg[0], h: lg[1] }); } else wrap(name, 18, 1, 88).slice(0, 2).forEach((l, i) => T(l, L, 20 + i * 7.5, 18, { b: 1, c: w }));
-    const il = info.flatMap(x => wrap(x, 8.5, 0, 82)).slice(0, lg ? 6 : 7); let yy = 21 - (il.length + (lg ? 1 : 0)) * 2.05 + 2; if (lg) { const nl = wrap(name, 10.5, 1, 82).slice(0, 1); T(nl[0], R, yy, 10.5, { b: 1, c: w, a: 'r' }); yy += 4.8; } il.forEach(x => { T(x, R, yy, 8.5, { c: w, a: 'r' }); yy += 4.1; }); y = 56;
+    /* logotip stoji neposredno na papirju, brez okvirja; svetel logotip dobi barvno podlago */
+    const w = '#ffffff'; if (lg && !lite) { Rr(98, 0, 112, 42, col); Rr(0, 42, 210, 1.2, col); } else Rr(0, 0, 210, 42, col);
+    if (lg) pg.push({ k: 'i', src: s.logo, x: L, y: 21 - lg[1] / 2, w: lg[0], h: lg[1] }); else wrap(name, 18, 1, 88).slice(0, 2).forEach((l, i) => T(l, L, 20 + i * 7.5, 18, { b: 1, c: w }));
+    const il = info.flatMap(x => wrap(x, 8.5, 0, 82)).slice(0, lg ? 6 : 7); let yy = 21 - (il.length + (lg ? 1 : 0)) * 2.05 + 2; if (lg) { const nl = wrap(name, 10.5, 1, 82).slice(0, 1); T(nl[0], R, yy, 10.5, { b: 1, c: w, a: 'r' }); yy += 4.8; } il.forEach(x => { T(x, R, yy, 8.5, { c: w, a: 'r' }); yy += 4.1; }); y = tight ? 53 : 56;
   } else if (tpl === 'klasik') {
-    let yy = 18; if (lg) pg.push({ k: 'i', src: s.logo, x: L, y: 13, w: lg[0], h: lg[1] }); else wrap(name, 17, 1, 84).slice(0, 2).forEach((l, i) => T(l, L, 21 + i * 7.2, 17, { b: 1, c: col }));
+    let yy = 18; if (lg) { if (lite) Rr(L, 10, lg[0] + 8, lg[1] + 6, col, 2.5); pg.push({ k: 'i', src: s.logo, x: L + (lite ? 4 : 0), y: 13, w: lg[0], h: lg[1] }); } else wrap(name, 17, 1, 84).slice(0, 2).forEach((l, i) => T(l, L, 21 + i * 7.2, 17, { b: 1, c: col }));
     if (lg) { wrap(name, 11, 1, 90).slice(0, 2).forEach(l => { T(l, R, yy, 11, { b: 1, a: 'r' }); yy += 5; }); }
-    info.flatMap(x => wrap(x, 8.5, 0, 90)).slice(0, 8).forEach(x => { T(x, R, yy, 8.5, { c: mut, a: 'r' }); yy += 4.1; }); y = Math.max(yy, 38) + 2; Rr(L, y, R - L, .9, col); y += 14;
+    info.flatMap(x => wrap(x, 8.5, 0, 90)).slice(0, 8).forEach(x => { T(x, R, yy, 8.5, { c: mut, a: 'r' }); yy += 4.1; }); y = Math.max(yy, lg ? 17 + lg[1] : 0, 38) + 2; Rr(L, y, R - L, .9, col); y += tight ? 10.5 : 14;
   } else {
-    let yy = 16; if (lg) { pg.push({ k: 'i', src: s.logo, x: L, y: 14, w: lg[0], h: lg[1] }); yy = 14 + lg[1] + 6; } else yy = 20;
+    let yy = 16; if (lg) { if (lite) Rr(L, 11, lg[0] + 8, lg[1] + 6, col, 2.5); pg.push({ k: 'i', src: s.logo, x: L + (lite ? 4 : 0), y: 14, w: lg[0], h: lg[1] }); yy = 14 + lg[1] + (lite ? 9 : 6); } else yy = 20;
     wrap(name, lg ? 10 : 15, 1, 92).slice(0, 2).forEach(l => { T(l, L, yy, lg ? 10 : 15, { b: 1 }); yy += lg ? 4.6 : 6.4; });
     const il = info.flatMap(x => wrap(x, 8.5, 0, 90)).slice(0, 8); il.forEach(x => { T(x, L, yy, 8.5, { c: mut }); yy += 4.1; }); T(title, R, 24, 27, { a: 'r', c: col }); T('št. ' + q.no, R, 31, 10.5, { a: 'r', b: 1 }); y = Math.max(yy, 40) + 3; Ln(L, y, R, y, '#bdb3a8', .25); y += 9;
   }
@@ -53,11 +56,11 @@ function layout(S, q, photos, nalog) {
   const cl = [...wrap(c.name || 'Ime stranke', 11, 1, 74).slice(0, 2).map(x => [x, 11, 1]), ...[c.addr, c.tax && 'Davčna št.: ' + c.tax, c.phone, c.email].filter(Boolean).flatMap(x => wrap(x, 9, 0, 74)).slice(0, 6).map(x => [x, 9, 0])], ch = cl.length * 4.8 + 10.5, cy = y0 - 6;
   if (tpl === 'cist') Ln(108, cy, 108, cy + ch, col, .5); else Rr(108, cy, R - 108, ch, tpl === 'moderen' ? tint : '#f6f3ef', 2.5);
   T(nalog ? 'Naročnik' : 'Za stranko', 113, cy + 5.5, 8, { c: mut }); cl.forEach(([x, z, b], i) => T(x, 113, cy + 11 + i * 4.8, z, { b, c: c.name || i ? ink : mut }));
-  y = Math.max(y, cy + ch) + 9;
+  y = Math.max(y, cy + ch) + (tight ? 7 : 9);
   // tabela
   const only = q.detail === 'skupaj' && !nalog, X = nalog ? { q: 176, u: 179 } : { q: 126, u: 128.5, p: 166, s: R - 2 }, tW = (only ? 166 : X.q - 18) - L - 2;
   const head = () => { if (tpl === 'moderen') Rr(L, y - 4.8, R - L, 7.4, col, 1.2); const k = tpl === 'moderen' ? '#ffffff' : tpl === 'klasik' ? col : mut, o = { b: 1, c: k }; T('Opis', L + 2, y, 8.5, o); if (!only) { T('Količina', X.q, y, 8.5, { ...o, a: 'r' }); T('Enota', X.u, y, 8.5, o); } if (!nalog) { if (!only) T('Cena (€)', X.p, y, 8.5, { ...o, a: 'r' }); T('Znesek (€)', R - 2, y, 8.5, { ...o, a: 'r' }); } if (tpl !== 'moderen') Ln(L, y + 2.4, R, y + 2.4, tpl === 'klasik' ? col : '#bdb3a8', tpl === 'klasik' ? .6 : .3); y += 8; };
-  const page = () => { pg = []; pages.push(pg); T(`${title} ${q.no}`, L, 14, 8.5, { c: mut }); T(name, R, 14, 8.5, { c: mut, a: 'r' }); y = 26; };
+  const pic = l => s.pics !== false && picSrc(S, l); const page = () => { pg = []; pages.push(pg); T(`${title} ${q.no}`, L, 14, 8.5, { c: mut }); T(name, R, 14, 8.5, { c: mut, a: 'r' }); y = 26; };
   const need = (h, tab) => { if (y + h > 279) { page(); if (tab) head(); } };
   const sg = signed(q, nalog), vs = nalog || sg ? [q] : variants(q), two = vs.length > 1;
   const body = q => { for (const g of groups(q)) {
@@ -70,9 +73,9 @@ function layout(S, q, photos, nalog) {
       const ls = g.lines.filter(l => l.t === k); if (!ls.length) continue; need(12, 1);
       T(nm, L + 2, y, 8, { b: 1, c: mut }); if (!nalog) T(money(r2(ls.reduce((a, l) => a + lineNet(l), 0))), R - 2, y, 8, { c: mut, a: 'r' }); Ln(L, y + 1.7, R, y + 1.7); y += 6;
       for (const l of ls) {
-        const n = wrap(l.n + (l.d ? ` (popust ${qty(l.d)} %)` : '') + (l.dv && /[ab]/.test(q.vat) && l.dv !== q.vat ? ` (DDV ${qty(VAT[l.dv])} %)` : ''), 9, 0, tW); need(n.length * 4.2 + 2, 1);
+        const im = pic(l), dx = im ? (tight ? 10.6 : 13.5) : 0, sb = packText(l), n = wrap(l.n + (l.d ? ` (popust ${qty(l.d)} %)` : '') + (l.dv && /[ab]/.test(q.vat) && l.dv !== q.vat ? ` (DDV ${qty(VAT[l.dv])} %)` : ''), 9, 0, tW - dx), th = n.length * 4.2 + (sb ? 3.8 : 0), pz = tight ? 7.8 : 10.6, hh = im ? Math.max(pz + (tight ? .9 : 1.8), th + (tight ? .7 : 2)) : th + (tight ? 1.3 : 1.7); need(hh, 1); const y1 = y; if (im) { pg.push({ k: 'i', src: im, x: L + 2, y: y1 - 3.7, w: pz, h: pz }); y += (hh - th) / 2 - (tight ? .1 : .9); }
         T(qty(l.q), X.q, y, 9, { a: 'r' }); T(l.u, X.u, y, 9, { c: mut }); if (!nalog) { T(money(l.p), X.p, y, 9, { a: 'r' }); T(money(lineNet(l)), R - 2, y, 9, { a: 'r' }); }
-        n.forEach(x => { T(x, L + 2, y, 9); y += 4.2; }); Ln(L, y - 2.2, R, y - 2.2, '#efeae3', .15); y += 1.7;
+        n.forEach(x => { T(x, L + 2 + dx, y, 9); y += 4.2; }); if (sb) T(sb, L + 2 + dx, y - .3, 8, { c: mut }); y = y1 + hh; Ln(L, y - 3.9 + (im ? .1 : 0), R, y - 3.9 + (im ? .1 : 0), '#efeae3', .15);
       }
       y += 1.2;
     }
@@ -90,7 +93,7 @@ function layout(S, q, photos, nalog) {
     need(Math.min(90, cH) + 19); y += 1; for (const l of cL) { if (l) T(l[0], L, y, 8.5, { b: l[1], c: l[1] ? ink : mut }); y += l ? 4 : 1.8; if (y > 268) page(); } var ya = y;
   } else {
     head(); body(q);
-    need(Math.max(rows.length * 5.4 + 20, Math.min(90, cH)) + 19); y += 3; let yt = y, moved = false; var ya = y;
+    need(Math.max(rows.length * 5.4 + (tight ? 14 : 20), Math.min(90, cH)) + (sg && tight ? 30.5 : tight ? 20.5 : 19)); y += 3; let yt = y, moved = false; var ya = y;
     if (!nalog) var yb = box(yt, t, rows, 'Za plačilo');
     for (const l of cL) { if (l) T(l[0], L, ya, 8.5, { b: l[1], c: l[1] ? ink : mut }); ya += l ? 4 : 1.8; if (ya > 268) { page(); ya = y; moved = true; } }
     if (!nalog && !moved) ya = Math.max(ya, yb);

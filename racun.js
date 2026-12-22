@@ -1,7 +1,7 @@
 /* Google račun: skupna knjižnica RAXDEV Cloud (/assets/rx-cloud/rx-cloud.js), tabela app_saves.
    Podatki dveh naprav se ZDRUŽIJO (novejša sprememba zmaga), zato izbira »katero stanje obdržim« ni potrebna.
-   V oblak gredo logotip, podjetje, cenik, stranke in predračuni. Fotografije ostanejo v napravi. */
-const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last', 'learn', 'fav', 'prep', 'matDef'], CK = 'pvm_state';
+   V oblak gredo logotip, podjetje, cenik s slikami postavk, predloge, stranke in predračuni. Fotografije prostorov ostanejo v napravi. */
+const SEC = ['set', 'cat', 'own', 'norm', 'sets', 'trades', 'use', 'last', 'learn', 'fav', 'prep', 'matDef', 'pics'], CK = 'pvm_state';
 let snapJ = {}, chain = Promise.resolve();
 const qJson = ({ upd, ...r }) => JSON.stringify(r);
 function prime(S) { snapJ = {}; for (const k of SEC) snapJ[k] = JSON.stringify(S[k]); for (const q of S.quotes) snapJ['q' + q.id] = qJson(q); }
@@ -19,6 +19,9 @@ function merge(a, b, first) {
     const has = b.set.name || b.set.logo, w = has ? b.set : a.set, l = has ? a.set : b.set; o.set = { ...w }; for (const k in l) if (o.set[k] === '' || o.set[k] === undefined) o.set[k] = l[k]; o.at.set = Math.max(a.at.set || 0, b.at.set || 0) + 1;
     o.trades = [...new Set([...b.trades, ...a.trades])]; o.sets = [...b.sets, ...a.sets.filter(x => !b.sets.some(y => y.id === x.id))]; for (const k of ['cat', 'own', 'norm', 'last', 'use', 'learn']) o[k] = { ...a[k], ...b[k] };
   }
+  /* slike postavk in predloge se združijo posamično, da jih druga naprava ne prepiše */
+  const nw = (b.at.pics || 0) > (a.at.pics || 0); o.pics = nw ? { ...a.pics, ...b.pics } : { ...b.pics, ...a.pics };
+  const sm = new Map((o.sets || []).map(x => [x.id, x])); for (const x of [...a.sets, ...b.sets]) if (!sm.has(x.id)) sm.set(x.id, x); o.sets = [...sm.values()].filter(x => !o.dead[x.id]);
   const m = new Map(a.quotes.map(q => [q.id, q])); for (const q of b.quotes) { const x = m.get(q.id); if (!x || (q.upd || 0) > (x.upd || 0)) m.set(q.id, q); }
   o.quotes = [...m.values()].filter(q => !(o.dead[q.id] >= (q.upd || 0))).sort((x, y) => y.date.localeCompare(x.date) || y.no.localeCompare(x.no, 'sl', { numeric: true }));
   const c = new Map(); for (const x of [...a.clients, ...b.clients]) { const k = x.name.trim().toLowerCase(); if (!c.has(k)) c.set(k, x); } o.clients = [...c.values()].slice(0, 500);
